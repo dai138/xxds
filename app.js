@@ -13,6 +13,7 @@ const CHAPTERS = [
   '第二部分 逆矩阵与初等变换',
   '第三部分 分块矩阵与线性方程组',
   '第四部分 向量乘法与综合应用',
+  '第五部分 相似矩阵与二次型',
 ];
 
 function defaultState() {
@@ -24,7 +25,11 @@ try {
   state.q = state.q || {}; state.e = state.e || {}; state.t = state.t || {};
   state.examHist = state.examHist || [];
 } catch (e) { state = defaultState(); }
-function save() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function save() {
+  state.updatedAt = Date.now();
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  scheduleSync();
+}
 
 // ---------------- 状态与加权 ----------------
 const topicKey = q => q.ch + '|' + q.topic;
@@ -394,8 +399,8 @@ const exam = {
   items: [], picks: [], startTime: 0, endTime: 0, timerId: null, lastResult: null, bound: false,
 
   init() {
-    // 随机抽 20 题（Fisher-Yates 洗牌）
-    const pool = BANK.slice();
+    // 从单选题中随机抽 20 题（Fisher-Yates 洗牌；填空题不便限时作答，不进入考试）
+    const pool = BANK.filter(q => q.type === 'single');
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -652,7 +657,9 @@ function renderStats() {
     <button class="btn" id="btn-import">导入进度</button>
     <button class="btn btn-bad" id="btn-reset">清空全部记录</button>
     <input type="file" id="import-file" accept=".json" class="hidden">
-  </div><div class="stat-note">进度保存在本浏览器 localStorage 中；换电脑或清理浏览器前请先导出备份。</div>`;
+  </div><div class="stat-note">${user
+    ? `已登录 <b>${esc(displayName(user.email))}</b>：每次答题后自动同步到账号云端，换设备登录同一账号即可继续；导出/导入仅作为离线备份手段。`
+    : '未登录：进度仅保存在本浏览器 localStorage 中，换设备或清理浏览器前请先导出备份；点击右上角「登录 / 注册」可开启云端同步。'}</div>`;
   el.innerHTML = html;
 
   $('#btn-export').addEventListener('click', () => {
@@ -681,12 +688,205 @@ function renderStats() {
   });
 }
 
+// ---------------- 用户系统（Supabase 云同步） ----------------
+const sb = (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase)
+  ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
+  : null;
+let user = null;
+let syncTimer = null;
+
+function normalizeState(s) {
+  s.q = s.q || {}; s.e = s.e || {}; s.t = s.t || {};
+  s.examHist = s.examHist || [];
+  s.settings = s.settings || { mode: 'adaptive', chapter: 0, count: 10 };
+  return s;
+}
+function pickRich(a, b) {   // 同一题取答题次数多的一条记录（合并时防丢数据）
+  if (!a) return b;
+  if (!b) return a;
+  return (a.r + a.w) >= (b.r + b.w) ? a : b;
+}
+function mergeStates(base, add) {   // 老版本地数据（无 updatedAt）与云端合并
+  const out = normalizeState(JSON.parse(JSON.stringify(base)));
+  for (const k of new Set([...Object.keys(add.q || {}), ...Object.keys(out.q)])) {
+    const v = pickRich(out.q[k], add.q[k]); if (v) out.q[k] = v;
+  }
+  for (const k of new Set([...Object.keys(add.e || {}), ...Object.keys(out.e)])) {
+    const v = pickRich(out.e[k], add.e[k]); if (v) out.e[k] = v;
+  }
+  for (const k of new Set([...Object.keys(add.t || {}), ...Object.keys(out.t)])) {
+    const v = pickRich(out.t[k], add.t[k]); if (v) out.t[k] = v;
+  }
+  const seen = new Set(out.examHist.map(h => h.ts));
+  out.examHist = out.examHist.concat((add.examHist || []).filter(h => !seen.has(h.ts)))
+    .sort((a, b) => a.ts - b.ts).slice(-30);
+  return out;
+}
+function setSyncStatus(text, cls) {
+  const el = $('#sync-chip');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'sync-chip ' + (cls || 'sync-ing');
+}
+function scheduleSync() {
+  if (!sb || !user) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncNow, 1500);
+}
+async function syncNow() {
+  if (!sb || !user) return;
+  clearTimeout(syncTimer);
+  try {
+    setSyncStatus('同步中…', 'sync-ing');
+    const { error } = await sb.from('progress').upsert(
+      { user_id: user.id, state, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id' }
+    );
+    setSyncStatus(error ? '同步失败' : '已同步', error ? 'sync-err' : 'sync-ok');
+  } catch (e) { setSyncStatus('同步失败', 'sync-err'); }
+}
+async function pullCloud() {   // 登录/刷新后：本地与云端取较新者
+  if (!sb || !user) return;
+  try {
+    const { data, error } = await sb.from('progress')
+      .select('state').eq('user_id', user.id).maybeSingle();
+    if (error) { setSyncStatus('读取云端失败', 'sync-err'); return; }
+    const cloud = data && data.state && Object.keys(data.state).length ? data.state : null;
+    const localT = state.updatedAt || 0;
+    if (!cloud) {                       // 云端无数据 → 上传本地
+      await syncNow(); return;
+    }
+    const cloudT = cloud.updatedAt || 0;
+    if (localT === 0 && cloudT > 0) {   // 本地是账号功能上线前的旧数据 → 逐题合并后上传
+      state = mergeStates(cloud, state);
+      state.updatedAt = Date.now();
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+      await syncNow();
+      setSyncStatus('已合并并同步', 'sync-ok');
+    } else if (cloudT > localT) {       // 云端较新 → 采用云端
+      state = normalizeState(cloud);
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+      setSyncStatus('已从云端同步', 'sync-ok');
+    } else {                            // 本地较新 → 上传本地
+      await syncNow();
+    }
+  } catch (e) { setSyncStatus('读取云端失败', 'sync-err'); }
+}
+function displayName(email) {   // 用户名注册的账号显示用户名部分，邮箱注册的显示邮箱
+  const m = /^(.+)@xdsz\.local$/.exec(email || '');
+  return m ? m[1] : email;
+}
+function renderAccount() {
+  const el = $('#account-area');
+  if (!sb) {
+    el.innerHTML = '<span class="sync-chip sync-err" title="config.js 未配置 Supabase">云同步未配置</span>';
+    return;
+  }
+  if (user) {
+    el.innerHTML = `<span class="user-chip" title="${esc(user.email)}">👤 ${esc(displayName(user.email))}</span>
+      <span class="sync-chip sync-ing" id="sync-chip">…</span>
+      <button class="btn btn-sm" id="btn-logout">退出</button>`;
+    $('#btn-logout').addEventListener('click', logout);
+  } else {
+    el.innerHTML = `<button class="btn btn-sm btn-primary" id="btn-auth-open">登录 / 注册</button>`;
+    $('#btn-auth-open').addEventListener('click', openAuth);
+  }
+}
+function openAuth() {
+  $('#auth-msg').textContent = ''; $('#auth-msg').className = 'auth-msg';
+  $('#auth-modal').classList.remove('hidden');
+  $('#auth-email').focus();
+}
+function closeAuth() { $('#auth-modal').classList.add('hidden'); }
+function switchAuthTab(reg) {
+  $('#tab-login').classList.toggle('active', !reg);
+  $('#tab-reg').classList.toggle('active', reg);
+  $('#auth-submit').textContent = reg ? '注册' : '登录';
+  $('#auth-password').autocomplete = reg ? 'new-password' : 'current-password';
+  $('#auth-msg').textContent = ''; $('#auth-msg').className = 'auth-msg';
+}
+async function submitAuth() {
+  if (!sb) { $('#auth-msg').textContent = '云同步未配置，请先在 config.js 填入 Supabase 信息'; $('#auth-msg').className = 'auth-msg err'; return; }
+  let raw = $('#auth-email').value.trim();
+  const password = $('#auth-password').value;
+  const isReg = $('#tab-reg').classList.contains('active');
+  // 支持用户名注册：不含 @ 的输入自动转成内部账号 xxx@xdsz.local（不发任何邮件）
+  let email;
+  if (raw.includes('@')) {
+    email = raw;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('#auth-msg').textContent = '邮箱格式不正确'; $('#auth-msg').className = 'auth-msg err'; return; }
+  } else {
+    if (!/^[\w一-龥-]{2,20}$/.test(raw)) { $('#auth-msg').textContent = '用户名需 2-20 位，仅限中英文、数字、下划线、连字符'; $('#auth-msg').className = 'auth-msg err'; return; }
+    email = raw.toLowerCase() + '@xdsz.local';
+  }
+  if (password.length < 6) { $('#auth-msg').textContent = '密码至少 6 位'; $('#auth-msg').className = 'auth-msg err'; return; }
+  const btn = $('#auth-submit');
+  btn.disabled = true; btn.textContent = isReg ? '注册中…' : '登录中…';
+  try {
+    const { data, error } = isReg
+      ? await sb.auth.signUp({ email, password })
+      : await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      $('#auth-msg').textContent = (isReg && error.message.includes('already registered') ? '该邮箱已注册，请切换到登录' : error.message);
+      $('#auth-msg').className = 'auth-msg err';
+    } else if (data.session) {
+      user = data.session.user;
+      closeAuth();
+      renderAccount();
+      await pullCloud();
+      renderHome();
+    } else {
+      $('#auth-msg').textContent = '注册成功！请在邮箱中点击确认链接后再登录';
+      $('#auth-msg').className = 'auth-msg ok';
+    }
+  } catch (e) {
+    $('#auth-msg').textContent = '网络错误：' + e.message;
+    $('#auth-msg').className = 'auth-msg err';
+  }
+  btn.disabled = false;
+  btn.textContent = isReg ? '注册' : '登录';
+}
+async function logout() {
+  if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
+  user = null;
+  renderAccount();
+  renderHome();
+}
+
 // ---------------- 启动 ----------------
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   $$('nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.page)));
   chapterOptions($('#chapter-select'), state.settings.chapter);
   $('#count-select').value = state.settings.count || 10;
   $('#chapter-select').addEventListener('change', e => { state.settings.chapter = parseInt(e.target.value, 10); save(); });
   $('#count-select').addEventListener('change', e => { state.settings.count = parseInt(e.target.value, 10); save(); });
+  renderAccount();
+  $('#tab-login').addEventListener('click', () => switchAuthTab(false));
+  $('#tab-reg').addEventListener('click', () => switchAuthTab(true));
+  $('#auth-submit').addEventListener('click', submitAuth);
+  $('#auth-close').addEventListener('click', closeAuth);
+  $('#auth-modal').addEventListener('click', e => { if (e.target.id === 'auth-modal') closeAuth(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !$('#auth-modal').classList.contains('hidden')) submitAuth();
+  });
+  if (sb) {
+    const { data } = await sb.auth.getSession();
+    if (data.session) {
+      user = data.session.user;
+      renderAccount();
+      await pullCloud();
+    }
+    sb.auth.onAuthStateChange((event, session) => {
+      user = session ? session.user : null;
+      renderAccount();
+      if (session) pullCloud().then(() => renderHome());
+      else renderHome();
+    });
+    // 页面隐藏/关闭时立即把改动同步到云端
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && sb && user) syncNow();
+    });
+    window.addEventListener('beforeunload', () => { if (sb && user) syncNow(); });
+  }
   show('home');
 });
