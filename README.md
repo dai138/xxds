@@ -23,7 +23,7 @@
   交卷后逐题复盘，错题自动进错题本
 - ✍️ 填空题：直接输入答案即可判分（忽略大小写与首尾空格）
 - 📊 统计：各章正确率、薄弱知识点、模拟考试记录、进度导出/导入
-- ☁️ 账号系统：邮箱注册/登录（Supabase），进度自动同步云端，换设备登录同一账号即可继续
+- ☁️ 账号系统：邮箱或用户名注册/登录（Supabase，免邮箱验证），进度自动同步云端，换设备登录同一账号即可继续
 
 未登录时进度保存在浏览器 localStorage 中；登录后每次答题自动同步到账号（1.5 秒防抖 + 关页前强制同步）。
 
@@ -31,7 +31,7 @@
 
 > 只需配置一次；前端仍部署在 GitHub Pages。
 
-1. 到 [supabase.com](https://supabase.com) 注册账号并 **New project**（名称随意，区域选 `Southeast Asia (Singapore)` 延迟较低），记住数据库密码。
+1. 到 [supabase.com](https://supabase.com) 注册账号并 **New project**（名称随意，区域选 `Southeast Asia (Singapore)` 或 `Northeast Asia (Tokyo)` 延迟较低），记住数据库密码。
 2. 项目创建完成后，打开 **SQL Editor → New query**，把仓库里的 [`supabase_setup.sql`](supabase_setup.sql) 全部粘贴进去 → **Run**（建表 + 行级安全策略）。
 3. **Authentication → Sign In / Providers → Email**，把 **Confirm email** 关掉（否则注册后要去邮箱点确认链接）。
 4. **Project Settings → API**，把 `Project URL` 和 `anon public` key 填到 [`config.js`](config.js) 的两行里。
