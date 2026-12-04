@@ -36,7 +36,7 @@ const COURSES = {
       '第15章 存储过程与函数', '第16章 触发器和事件',
     ],
     bank: () => window.BANK_DB, essays: () => window.ESSAYS_DB,
-    tip: '答错时立即显示正确答案和每个选项的解析；错题自动记入错题本，并按"错题 + 知识点"双重加权提高后续出现频率。📝 模拟考试：从单选题中随机抽 20 题、限时 30 分钟倒计时，时间一到自动交卷。✍️ 大题（简答、SQL、关系代数、设计题）：先做后对照参考答案自评。',
+    tip: '⚠️ 本次期末不考选填，共 12 道大题：案例分析 7 题(44%) + 数据库设计 3 题(40%) + 编程 2 题(16%)。客观题仅作概念速查；复习核心是 ✍️ 大题自评：已按老师群发考纲补齐 31 道——例9-5封锁案例、并发不一致与封锁协议、码与完整性、模式分解、关系代数原理、ER图转换、三级模式案例分析、SQL 设计题、存储过程/函数/触发器编程题，先做后对照参考答案自评。',
   },
   my: {
     key: 'my', name: '马克思主义基本原理', emoji: '📕',
@@ -164,7 +164,9 @@ function chapterOptions(selEl, chosen) {
   const all = document.createElement('option');
   all.value = 0; all.textContent = '全部部分';
   selEl.appendChild(all);
+  const existing = new Set(BANK().map(q => q.ch));
   CHAPTERS().forEach((name, i) => {
+    if (!existing.has(i + 1)) return;   // 只列出题库中实际存在的章节
     const o = document.createElement('option');
     o.value = i + 1; o.textContent = name + ' ' + chapterAcc(i + 1);
     selEl.appendChild(o);
@@ -757,6 +759,7 @@ function renderStats() {
 
   html += `<h3>各部分正确率</h3><div class="stat-list">`;
   CHAPTERS().forEach((name, i) => {
+    if (!BANK().some(q => q.ch === i + 1) && !ESSAYS().some(x => x.ch === i + 1)) return;
     let r = 0, w = 0;
     BANK().filter(q => q.ch === i + 1).forEach(q => { const s = cs.q[q.id]; if (s) { r += s.r; w += s.w; } });
     ESSAYS().filter(x => x.ch === i + 1).forEach(x => { const s = cs.e[x.id]; if (s) { r += s.r; w += s.w; } });
