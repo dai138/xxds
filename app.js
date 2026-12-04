@@ -900,17 +900,37 @@ function setSyncStatus(text, cls) {
 function scheduleSync() {
   if (!sb || !user) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(syncNow, 1500);
+  syncTimer = setTimeout(syncNow, 800);
 }
 async function syncNow() {
   if (!sb || !user) return;
   clearTimeout(syncTimer);
   try {
     setSyncStatus('同步中…', 'sync-ing');
+    // 推送前先读云端并逐题合并（读-改-写），防止把其他设备刚推送的进度整站覆盖
+    // 逐题合并采用 pickRich（取答题次数多的一条）而非按次累加：
+    // 两设备各自持有同一历史快照，累加会把共同历史重复计数
+    const { data, error: rerr } = await sb.from('hub_progress')
+      .select('state').eq('user_id', user.id).maybeSingle();
+    if (rerr) { setSyncStatus('同步失败', 'sync-err'); return; }
+    let pushState = state;
+    const cloud = data && data.state && Object.keys(data.state).length ? data.state : null;
+    if (cloud) {
+      pushState = cloud.courses ? mergeStates(state, cloud) : mergeStates(state, {});
+      if (!cloud.courses) {
+        const la = legacyCloudToLa(cloud);
+        if (la) pushState.courses.la = mergeCourse(pushState.courses.la, la);
+      }
+    }
+    pushState.updatedAt = Date.now();
     const { error } = await sb.from('hub_progress').upsert(
-      { user_id: user.id, state, updated_at: new Date().toISOString() },
+      { user_id: user.id, state: pushState, updated_at: new Date().toISOString() },
       { onConflict: 'user_id' }
     );
+    if (!error && pushState !== state) {
+      state = normalizeState(pushState);
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+    }
     setSyncStatus(error ? '同步失败' : '已同步', error ? 'sync-err' : 'sync-ok');
   } catch (e) { setSyncStatus('同步失败', 'sync-err'); }
 }
@@ -1027,6 +1047,8 @@ async function submitAuth() {
   btn.textContent = isReg ? '注册' : '登录';
 }
 async function logout() {
+  // 先冲刷未同步的进度，再退出登录（signOut 会触发 onAuthStateChange 置空 user）
+  if (sb && user) { try { await syncNow(); } catch (e) {} }
   if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
   user = null;
   renderAccount();
