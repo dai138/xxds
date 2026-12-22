@@ -1,8 +1,8 @@
 /* ============================================================
- * 综合刷题系统：线性代数 + 数据库原理及应用 + 马克思主义基本原理
+ * 综合刷题系统：线性代数 + 数据库原理及应用 + 马克思主义基本原理 + C语言
  * 功能：选课切换、按部分/顺序/随机练习、错题记忆与强化、知识点加权、
  *       逐选项解析、大题自评、模拟考试（随机20题·限时30分钟）、
- *       统计与进度导出、Supabase 账号云同步（三科进度统一存档）
+ *       统计与进度导出、Supabase 账号云同步（各科进度统一存档）
  * 数据保存在浏览器 localStorage；登录后同步到云端 hub_progress 表
  * ============================================================ */
 'use strict';
@@ -56,15 +56,22 @@ const COURSES = {
     bank: () => window.BANK_MY, essays: () => window.ESSAYS_MY,
     tip: '答错时立即显示正确答案和每个选项的解析；错题自动记入错题本，并按"错题 + 知识点"双重加权提高后续出现频率。📝 模拟考试：从单选题中随机抽 20 题、限时 30 分钟倒计时。✍️ 大题自评：19 道简答题 + 2 道材料分析题，附 AI 编写的要点式参考答案（原理阐述 + 结合材料 + 联系自身）。',
   },
+  c: {
+    key: 'c', name: 'C语言', emoji: '💻',
+    title: 'C语言 · 智能刷题系统', sub: '程序阅读 · 程序填空 · 程序改错',
+    chapters: ['前4章', '循环结构', '数组', '函数'],
+    bank: () => window.BANK_C, essays: () => [], examType: 'blank',
+    tip: '按顺序逐空填写，改错题按题意输入改正后的整行代码。区分大小写，使用英文标点。答案按常见写法匹配，部分等价写法可能未收录。多空全对才算答对该题。',
+  },
 };
-const COURSE_ORDER = ['la', 'db', 'my'];
+const COURSE_ORDER = Object.keys(COURSES);
 const LS_KEY = 'quizhub_state_v2';
 
 function courseDefault() {
   return { q: {}, e: {}, t: {}, examHist: [], settings: { mode: 'adaptive', chapter: 0, count: 10 } };
 }
 function defaultState() {
-  return { v: 2, courses: { la: courseDefault(), db: courseDefault(), my: courseDefault() }, ui: { cur: 'la' } };
+  return { v: 2, courses: { la: courseDefault(), db: courseDefault(), my: courseDefault(), c: courseDefault() }, ui: { cur: 'la' } };
 }
 function normalizeCourse(s) {
   s.q = s.q || {}; s.e = s.e || {}; s.t = s.t || {};
@@ -152,6 +159,11 @@ function questionWeight(q, id) {
 const $ = sel => document.querySelector(sel);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function questionStem(q) {
+  if (!/^c-[1-4]-[0-9]+$/.test(q.id)) return fmt(q.stem);
+  const url = 'assets/c/' + q.id + '.webp';
+  return `<small>${esc(q.stem)} · 点击放大</small><a href="${url}" target="_blank" rel="noopener"><img style="display:block;max-width:100%;margin:8px auto" src="${url}" alt="${esc(q.stem)}，点击查看原图"></a><small>答案与解析由 AI 提供，仅供参考</small>`;
+}
 const fmt = s => esc(s).replace(/\n/g, '<br>');
 function fmtTime(s) {
   s = Math.max(0, Math.floor(s));
@@ -209,11 +221,12 @@ function selectCourse(key) {
   save();
   updateHeader();
   chapterOptions($('#chapter-select'), curState().settings.chapter);
-  $('#count-select').value = curState().settings.count || 10;
+  $('#count-select').value = curState().settings.count ?? 10;
   show('home');
 }
 function updateHeader() {
   const c = curCourse();
+  document.body.dataset.course = c.key;
   document.title = c.title;
   $('#logo-text').textContent = c.title;
   $('#logo-sub').textContent = c.sub;
@@ -221,7 +234,7 @@ function updateHeader() {
 function renderCourses() {
   const c = curCourse();
   $('#courses-summary').innerHTML =
-    `三科题库 · 一套账号：登录后三科进度统一云端同步，换设备继续。当前课程：<b>${c.emoji} ${c.name}</b>`;
+    `四科题库 · 一套账号：登录后各科进度统一云端同步，换设备继续。当前课程：<b>${c.emoji} ${c.name}</b>`;
   let html = '';
   COURSE_ORDER.forEach(key => {
     const cc = COURSES[key];
@@ -235,8 +248,8 @@ function renderCourses() {
       <div class="course-emoji">${cc.emoji}</div>
       <div class="course-info">
         <div class="course-name">${cc.name}${cur ? '<span class="badge">当前课程</span>' : ''}</div>
-        <div class="course-desc">客观题 ${total} 题 · 大题 ${cc.essays().length} 项</div>
-        <div class="course-stat">已作答 <b>${done}</b> 题 · 错题 <b>${wCnt}</b> 题 · 大题自评 <b>${eDone}</b> 项 · 模拟考试 <b>${s.examHist.length}</b> 次</div>
+        <div class="course-desc">${key === 'c' ? '填空题 '+total+' 题 · 程序阅读、填空与改错' : `客观题 ${total} 题 · 大题 ${cc.essays().length} 项`}</div>
+        <div class="course-stat">已作答 <b>${done}</b> 题 · 错题 <b>${wCnt}</b> 题${cc.essays().length ? ` · 大题自评 <b>${eDone}</b> 项` : ''} · 模拟考试 <b>${s.examHist.length}</b> 次</div>
       </div>
       <div class="course-go">进入 →</div>
     </div>`;
@@ -246,11 +259,13 @@ function renderCourses() {
 
 // ---------------- 首页 ----------------
 function renderHome() {
+  $('#essay-mode').classList.toggle('hidden', !ESSAYS().length);
+  $('#exam-type').textContent = curCourse().examType === 'blank' ? '填空题' : '单选题';
   const total = BANK().length;
   const done = Object.values(curState().q).filter(s => (s.r || s.w)).length;
   const wCnt = Object.values(curState().q).filter(s => s.w > 0).length;
   $('#home-summary').innerHTML =
-    `客观题共 <b>${total}</b> 题 · 已作答 <b>${done}</b> 题 · 错题本 <b>${wCnt}</b> 题 · 大题 <b>${ESSAYS().length}</b> 项 · 模拟考试 <b>${curState().examHist.length}</b> 次`;
+    `${curCourse().key === 'c' ? '填空题' : '客观题'}共 <b>${total}</b> 题 · 已作答 <b>${done}</b> 题 · 错题本 <b>${wCnt}</b> 题${ESSAYS().length ? ` · 大题 <b>${ESSAYS().length}</b> 项` : ''} · 模拟考试 <b>${curState().examHist.length}</b> 次`;
   $('#home-tip').innerHTML = `💡 <b>使用说明</b>：${curCourse().tip} ☁️ <b>账号同步</b>：右上角登录/注册后，进度自动同步到云端，换设备登录同一账号即可继续；「选课」可切换其他科目，各科进度独立。未登录时进度只存在本机浏览器。`;
 }
 function startQuiz(mode) {
@@ -268,6 +283,34 @@ function startExam() {
 }
 
 // ---------------- 客观题练习 ----------------
+function blankMatches(q, index, value) {
+  if (curCourse().key !== 'c') {
+    return q.accepts[index].some(v => v.toLowerCase() === value.trim().toLowerCase());
+  }
+  // 保留字面量及相邻数字之间的空格，避免将 "2 0" 判成 "20"。
+  const normalize = s => s.trim().replace(/"[^"]*"|'[^']*'|\s+/g, (part, pos, str) => {
+    if (!part.trim()) return /\w/.test(str[pos-1]) && /\w/.test(str[pos+part.length]) ? ' ' : '';
+    return part;
+  });
+  const input = normalize(value);
+  return q.accepts[index].some(v => {
+    const ref = normalize(v);
+    return input === ref || (ref.endsWith(';') && input === ref.slice(0,-1));
+  });
+}
+function blanksCorrect(q, values) {
+  return q.accepts.every((_, i) => blankMatches(q, i, values[i] || ''));
+}
+function blankFeedback(q, values) {
+  return q.accepts.map((a,i) => {
+    const value = values[i] || '';
+    const mark = blankMatches(q,i,value) ? '✓' : '✗';
+    return `<div class="fb-line">${mark} 第 ${i+1} 空　你的答案：${esc(value || '未填')}　参考答案：${esc(a[0])}</div>`;
+  }).join('');
+}
+function blankInput(i) {
+  return `<input class="blank-input" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="第${i+1}空" aria-label="第${i+1}空" data-i="${i}">`;
+}
 const quiz = {
   mode: 'adaptive', ch: 0, count: 0,
   session: [], used: new Set(), idx: 0,
@@ -317,13 +360,13 @@ const quiz = {
     $('#quiz-score').textContent = `本次：对 ${this.sessionR} · 错 ${this.sessionW}`;
 
     let html = `<div class="q-meta"><span class="chip">${CHAPTERS()[q.ch - 1]}</span><span class="chip chip-topic">${esc(q.topic)}</span>${q.type === 'multi' ? '<span class="chip chip-multi">多选题</span>' : q.type === 'judge' ? '<span class="chip chip-judge">判断题</span>' : q.type === 'blank' ? '<span class="chip chip-blank">填空题</span>' : ''}</div>`;
-    html += `<div class="q-stem">${fmt(q.stem)}</div>`;
+    html += `<div class="q-stem">${questionStem(q)}</div>`;
     if (q.img) html += `<div class="q-img"><img src="${q.img}" alt="题目示意图" onerror="this.parentElement.style.display='none'"></div>`;
 
     if (q.type === 'blank') {
       html += `<div class="blank-wrap">`;
       q.blanks.forEach((b, i) => {
-        html += `<div class="blank-item"><input type="text" class="blank-input" placeholder="第${i + 1}空" data-i="${i}"></div>`;
+        html += `<div class="blank-item">${blankInput(i)}</div>`;
       });
       html += `</div><button class="btn btn-primary btn-block" id="btn-submit">提交答案（Enter）</button>`;
     } else {
@@ -339,8 +382,8 @@ const quiz = {
       <div id="next-area" class="hidden"><button class="btn btn-primary btn-block" id="btn-next">下一题（Enter）</button></div>`;
     $('#quiz-body').innerHTML = html;
 
-    $$('.option').forEach(btn => btn.addEventListener('click', () => this.onOption(btn)));
-    $$('.blank-input').forEach(inp => inp.addEventListener('input', e => {
+    $$('#quiz-body .option').forEach(btn => btn.addEventListener('click', () => this.onOption(btn)));
+    $$('#quiz-body .blank-input').forEach(inp => inp.addEventListener('input', e => {
       this.blankVals[parseInt(e.target.dataset.i, 10)] = e.target.value;
     }));
     const sb = $('#btn-submit');
@@ -355,6 +398,7 @@ const quiz = {
   },
 
   onKey(e) {
+    if (e.isComposing || $('#page-quiz').classList.contains('hidden') || !$('#auth-modal').classList.contains('hidden')) return;
     const fb = $('#feedback');
     const answered = fb && fb.classList.contains('done');
     if (e.key === 'Enter') {
@@ -363,7 +407,7 @@ const quiz = {
     }
     const optN = parseInt(e.key, 10);
     if (!answered && optN >= 1 && optN <= 4) {
-      const btns = $$('.option');
+      const btns = $$('#quiz-body .option');
       if (btns.length) this.onOption(btns[optN - 1]);
     }
   },
@@ -387,8 +431,7 @@ const quiz = {
       return arr.length === a.length && arr.every((v, i) => v === a[i]);
     }
     if (this.q.type === 'blank') {
-      return this.q.accepts.every((acc, i) =>
-        acc.some(v => v.toLowerCase() === (this.blankVals[i] || '').trim().toLowerCase()));
+      return blanksCorrect(this.q, this.blankVals);
     }
     return this.selections[0] === a;
   },
@@ -412,9 +455,8 @@ const quiz = {
 
     let html = `<div class="fb-result ${ok ? 'fb-ok' : 'fb-bad'}">${ok ? '✓ 回答正确！' : '✗ 回答错误'}</div>`;
     if (this.q.type === 'blank') {
-      const user = this.blankVals.join('、') || '（未填）';
-      const ref = this.q.accepts.map(a => a[0]).join('、');
-      html += `<div class="fb-line">你的答案：${esc(user)}　|　参考答案：${esc(ref)}</div>`;
+      html += blankFeedback(this.q, this.blankVals);
+      $$('#quiz-body .blank-input').forEach(input => { input.readOnly = true; });
     } else {
       const isCorrectOpt = i => this.q.type === 'multi' ? this.q.answer.includes(i) : this.q.answer === i;
       const isPicked = i => this.selections.includes(i);
@@ -543,8 +585,7 @@ const exam = {
   items: [], picks: [], startTime: 0, endTime: 0, timerId: null, lastResult: null, bound: false,
 
   init() {
-    // 从单选题中随机抽 20 题（Fisher-Yates 洗牌；填空题不便限时作答，不进入考试）
-    const pool = BANK().filter(q => q.type === 'single');
+    const pool = BANK().filter(q => q.type === (curCourse().examType || 'single'));
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -576,20 +617,28 @@ const exam = {
 
   render() {
     $('#exam-bar').classList.remove('hidden');
-    $('#exam-answered').textContent = `已答 ${this.picks.filter(p => p !== null).length} / ${this.items.length}`;
+    $('#exam-answered').textContent = `已答 ${this.answeredCount()} / ${this.items.length}`;
     let html = '';
     this.items.forEach((q, i) => {
       html += `<div class="exam-q">
         <div class="exam-q-head"><span class="exam-q-num">第 ${i + 1} 题</span><span class="chip">${CHAPTERS()[q.ch - 1]}</span><span class="chip chip-topic">${esc(q.topic)}</span></div>
-        <div class="exam-stem">${fmt(q.stem)}</div>
+        <div class="exam-stem">${questionStem(q)}</div>
         ${q.img ? `<div class="q-img"><img src="${q.img}" alt="题目示意图" onerror="this.parentElement.style.display='none'"></div>` : ''}
         <div class="options">`;
+      if (q.type === 'blank') {
+        html += `<div class="blank-wrap" data-q="${i}">${q.blanks.map((_,j) => blankInput(j)).join('')}</div></div></div>`;
+        return;
+      }
       q.options.forEach((op, j) => {
         html += `<button class="option exam-opt${this.picks[i] === j ? ' selected' : ''}" data-q="${i}" data-i="${j}"><span class="opt-tag">${'ABCDEFGH'[j]}</span><span>${esc(op)}</span></button>`;
       });
       html += `</div></div>`;
     });
     $('#exam-body').innerHTML = html;
+    $$('#exam-body .blank-wrap').forEach(group => group.addEventListener('input', () => {
+      const values = Array.from(group.querySelectorAll('input'), el => el.value.trim());
+      this.pick(Number(group.dataset.q), values.some(Boolean) ? values : null);
+    }));
     $$('.exam-opt').forEach(b => b.addEventListener('click', () =>
       this.pick(parseInt(b.dataset.q, 10), parseInt(b.dataset.i, 10))));
   },
@@ -597,15 +646,23 @@ const exam = {
   pick(qIdx, i) {
     if (!this.running) return;
     this.picks[qIdx] = i;
-    $('#exam-answered').textContent = `已答 ${this.picks.filter(p => p !== null).length} / ${this.items.length}`;
+    $('#exam-answered').textContent = `已答 ${this.answeredCount()} / ${this.items.length}`;
     $$('.exam-opt').forEach(b => {
       if (parseInt(b.dataset.q, 10) === qIdx) b.classList.toggle('selected', parseInt(b.dataset.i, 10) === i);
     });
   },
 
+  correct(q, picked) {
+    return q.type === 'blank' ? picked !== null && blanksCorrect(q, picked) : picked === q.answer;
+  },
+
+  answeredCount() {
+    return this.picks.filter(p => Array.isArray(p) ? p.every(Boolean) : p !== null).length;
+  },
+
   handin() {
-    const n = this.picks.filter(p => p === null).length;
-    if (n && !confirm(`还有 ${n} 题未作答，确定交卷吗？`)) return;
+    const n = this.items.length - this.answeredCount();
+    if (n && !confirm(`还有 ${n} 题尚未答完，确定交卷吗？`)) return;
     this.submit(false);
   },
 
@@ -617,7 +674,7 @@ const exam = {
     this.items.forEach((q, i) => {
       const picked = this.picks[i];
       if (picked === null) { blank++; this.record(q, false); }
-      else if (picked === q.answer) { right++; this.record(q, true); }
+      else if (this.correct(q, picked)) { right++; this.record(q, true); }
       else { wrong++; this.record(q, false); }
     });
     const score = Math.round(100 * right / this.items.length);
@@ -658,13 +715,17 @@ const exam = {
     <h3>📋 逐题复盘</h3>`;
     this.items.forEach((q, i) => {
       const picked = this.picks[i];
-      const okk = picked === q.answer;
+      const okk = this.correct(q, picked);
       const exps = q.exp || [];
       const verdict = picked === null
         ? `<span class="chip chip-miss">未作答</span>`
         : okk ? `<span class="chip chip-ok">✓ 答对</span>` : `<span class="chip chip-no">✗ 答错</span>`;
       html += `<div class="exam-q"><div class="exam-q-head"><span class="exam-q-num">第 ${i + 1} 题</span><span class="chip">${CHAPTERS()[q.ch - 1]}</span><span class="chip chip-topic">${esc(q.topic)}</span>${verdict}</div>`;
-      html += `<div class="exam-stem">${fmt(q.stem)}</div><div class="fb-options">`;
+      html += `<div class="exam-stem">${questionStem(q)}</div><div class="fb-options">`;
+      if (q.type === 'blank') {
+        html += blankFeedback(q, picked || []) + `</div><div class="fb-note">📌 ${esc(q.note)}</div></div>`;
+        return;
+      }
       q.options.forEach((op, j) => {
         const isAns = q.answer === j, isPk = picked === j;
         html += `<div class="fb-opt ${isAns ? 'opt-right' : isPk ? 'opt-wrong' : ''}"><span class="opt-tag">${'ABCDEFGH'[j]}${isAns ? '✓' : isPk ? '✗' : ''}</span>
@@ -715,7 +776,7 @@ function renderWrong() {
       const s = cs.q[q.id];
       html += `<div class="wrong-item">
         <div class="wrong-head"><span class="chip">${CHAPTERS()[q.ch - 1]}</span><span class="chip chip-topic">${esc(q.topic)}</span><span class="wrong-cnt">错 ${s.w} 次</span></div>
-        <div class="wrong-stem">${fmt(q.stem)}</div>
+        <div class="wrong-stem">${questionStem(q)}</div>
       </div>`;
     });
   }
@@ -1061,7 +1122,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   $$('nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.page)));
   updateHeader();
   chapterOptions($('#chapter-select'), curState().settings.chapter);
-  $('#count-select').value = curState().settings.count || 10;
+  $('#count-select').value = curState().settings.count ?? 10;
   $('#chapter-select').addEventListener('change', e => { curState().settings.chapter = parseInt(e.target.value, 10); save(); });
   $('#count-select').addEventListener('change', e => { curState().settings.count = parseInt(e.target.value, 10); save(); });
   renderAccount();
@@ -1092,5 +1153,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     window.addEventListener('beforeunload', () => { if (sb && user) syncNow(); });
   }
-  show('courses');
+  if (new URLSearchParams(location.search).get('course') === 'c') selectCourse('c');
+  else show('courses');
 });

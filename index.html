@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>综合刷题系统 · 线代 / 数据库 / 马原</title>
+<title>综合刷题系统 · 线代 / 数据库 / 马原 / C语言</title>
 <style>
 :root{
   --bg:#f4f6fa; --card:#ffffff; --line:#e3e8f0;
@@ -215,6 +215,11 @@ footer{max-width:860px; margin:0 auto; padding:10px 20px 34px; font-size:12.5px;
   .stat-val{flex-basis:90px;}
   .stat-cards{grid-template-columns:1fr 1fr;}
 }
+body[data-course="c"] :is(.q-stem,.exam-stem,.wrong-stem,.blank-input,.fb-line){
+  font-family:Menlo,Consolas,monospace; font-weight:400; line-height:1.7;
+  white-space:pre-wrap; overflow-wrap:anywhere; min-width:0;
+}
+body[data-course="c"] .blank-input{width:100%;font-size:16px;}
 </style>
 </head>
 <body>
@@ -238,7 +243,7 @@ footer{max-width:860px; margin:0 auto; padding:10px 20px 34px; font-size:12.5px;
       <div id="courses-summary"></div>
       <div class="course-grid" id="course-grid"></div>
       <div class="courses-tip">
-        💡 <b>使用说明</b>：选择一门课程进入练习；三门课程的进度各自独立保存。登录账号后，所有课程的进度自动同步到云端，换设备登录同一账号即可继续。未登录时进度只存在本机浏览器。
+        💡 <b>使用说明</b>：选择一门课程进入练习；各门课程的进度各自独立保存。登录账号后，所有课程的进度自动同步到云端，换设备登录同一账号即可继续。未登录时进度只存在本机浏览器。
       </div>
     </div>
   </section>
@@ -262,9 +267,9 @@ footer{max-width:860px; margin:0 auto; padding:10px 20px 34px; font-size:12.5px;
         </div>
         <div class="mode-card" onclick="startExam()">
           <div class="mc-title">📝 模拟考试</div>
-          <div class="mc-desc">从单选题中随机抽 20 题 · 限时 30 分钟，到时自动交卷；交卷后逐题复盘，错题自动进错题本</div>
+          <div class="mc-desc">从<span id="exam-type">单选题</span>中随机抽 20 题 · 限时 30 分钟，到时自动交卷；交卷后逐题复盘，错题自动进错题本</div>
         </div>
-        <div class="mode-card" onclick="startEssay()">
+        <div class="mode-card" id="essay-mode" onclick="startEssay()">
           <div class="mc-title">✍️ 大题自评</div>
           <div class="mc-desc">简答、计算、证明、材料分析等大题：先做后对照参考答案自评</div>
         </div>
@@ -341,7 +346,7 @@ footer{max-width:860px; margin:0 auto; padding:10px 20px 34px; font-size:12.5px;
   </div>
 </div>
 
-<footer>题库来源：线性代数《矩阵与线性代数单选题题库（98题）》《25级线性代数总复习（157题）》及向量组大题 · 数据库《单选多选填空复习-按章节复习题（198题）》及简答大题 · 马原《马克思主义基本原理作业题目（369题+21大题）》 · 解析由 AI 编写 · 登录账号后进度云端同步</footer>
+<footer>题库来源：线性代数《矩阵与线性代数单选题题库（98题）》《25级线性代数总复习（157题）》及向量组大题 · 数据库《单选多选填空复习-按章节复习题（198题）》及简答大题 · 马原《马克思主义基本原理作业题目（369题+21大题）》 · C语言《前4章》《循环结构》《数组》《函数》课堂练习 · 解析由 AI 编写 · 登录账号后进度云端同步</footer>
 
 <script src="config.js?v=6"></script>
 <script src="supabase.min.js?v=6"></script>
@@ -354,6 +359,7 @@ footer{max-width:860px; margin:0 auto; padding:10px 20px 34px; font-size:12.5px;
 <script src="bank-my-3.js?v=6"></script>
 <script src="bank-my-4.js?v=6"></script>
 <script src="essay-my.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="bank-c.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
