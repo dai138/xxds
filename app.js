@@ -115,20 +115,53 @@ function migrateLegacyLocal() {
   }
 }
 
-const hadState = !!localStorage.getItem(LS_KEY);
-let state;
-try {
-  state = JSON.parse(localStorage.getItem(LS_KEY)) || defaultState();
-  state = normalizeState(state);
-} catch (e) { state = defaultState(); }
-if (!hadState) {
-  // 首次使用新站点时尝试从旧版两个网站迁移本机进度
-  migrateLegacyLocal();
+// 游客保留旧的本机键。登录存档按用户 ID 隔离，待上传标志和内容一起落盘。
+let user = null;
+let dirty = false;
+let revision = 0;
+function localKey() { return user ? LS_KEY + ':' + user.id : LS_KEY; }
+function loadLocal() {
+  const raw = localStorage.getItem(localKey());
+  try {
+    const saved = JSON.parse(raw);
+    dirty = !!(user && saved?.pending);
+    return normalizeState((user ? saved?.state : saved) || defaultState());
+  } catch (e) { return defaultState(); }
+}
+let state = loadLocal();
+if (!localStorage.getItem(LS_KEY)) migrateLegacyLocal();
+function hasRecords(s) {
+  return Object.values(s.courses).some(c => Object.keys(c.q).length || Object.keys(c.e).length || c.examHist.length);
+}
+function persistLocal() {
+  localStorage.setItem(localKey(), JSON.stringify(user ? { pending: dirty, state } : state));
 }
 function save() {
   state.updatedAt = Date.now();
-  localStorage.setItem(LS_KEY, JSON.stringify(state));
+  dirty = !!user;
+  revision++;
+  persistLocal();
   scheduleSync();
+}
+
+// 只同步每台设备新增的次数，重复拉取同一份存档不会重复计数。
+function recordAnswer(q, ok, kind = 'q') {
+  const cs = curState();
+  const key = localKey() + ':device';
+  let device = localStorage.getItem(key);
+  if (!device) {
+    device = Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(16)).join('');
+    localStorage.setItem(key, device);
+  }
+  for (const [group, id] of [[kind, q.id], ['t', topicKey(q)]]) {
+    const s = cs[group][id] ||= { r: 0, w: 0 };
+    s.counts ||= { base: [s.r, s.w] };
+    const pair = s.counts[device] ||= [0, 0];
+    pair[ok ? 0 : 1]++;
+    s[ok ? 'r' : 'w']++;
+    s.at = Date.now();
+    if (group !== 't') { s.seen = true; s.last = ok ? 'r' : 'w'; }
+  }
 }
 
 // ---------------- 当前课程访问器 ----------------
@@ -139,18 +172,20 @@ function ESSAYS() { return curCourse().essays(); }
 function CHAPTERS() { return curCourse().chapters; }
 
 // ---------------- 状态与加权 ----------------
+// 清空错题本只隐藏当时的错题，保留答题历史和自评次数。
+const wrongCount = s => Math.max(0, (s?.w || 0) - (s?.clearedWrong || 0));
 const topicKey = q => q.ch + '|' + q.topic;
 
 function topicW(q) {          // 知识点错题加权：错得多 → 该知识点下所有题权重升高
   const t = curState().t[topicKey(q)] || { r: 0, w: 0 };
-  return Math.max(0, Math.min(4, t.w - t.r * 0.5));
+  return Math.max(0, Math.min(4, wrongCount(t) - t.r * 0.5));
 }
 function questionWeight(q, id) {
   const s = (id === undefined ? curState().q[q.id] : id) || {};
   let w = 1;
   if (s.seen === undefined) w += 3;      // 新题优先出现
-  if (s.last === 'w') w += 4;            // 上次错了 → 本次马上再考
-  w += 3 * Math.min(s.w || 0, 5);        // 累计错得越多权重越高
+  if (s.last === 'w' && wrongCount(s)) w += 4;            // 上次错了 → 本次马上再考
+  w += 3 * Math.min(wrongCount(s), 5);        // 累计错得越多权重越高
   w += 2 * topicW(q);                    // 知识点加权
   return w;
 }
@@ -158,7 +193,7 @@ function questionWeight(q, id) {
 // ---------------- 通用组件 ----------------
 const $ = sel => document.querySelector(sel);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function questionStem(q) {
   if (!/^c-[1-4]-[0-9]+$/.test(q.id)) return fmt(q.stem);
   const url = 'assets/c/' + q.id + '.webp';
@@ -241,7 +276,7 @@ function renderCourses() {
     const s = state.courses[key];
     const total = cc.bank().length;
     const done = Object.values(s.q).filter(x => (x.r || x.w)).length;
-    const wCnt = Object.values(s.q).filter(x => x.w > 0).length;
+    const wCnt = [...Object.values(s.q), ...Object.values(s.e)].filter(wrongCount).length;
     const eDone = Object.values(s.e).filter(x => (x.r || x.w)).length;
     const cur = key === state.ui.cur;
     html += `<div class="course-card${cur ? ' current' : ''}" onclick="selectCourse('${key}')">
@@ -263,7 +298,7 @@ function renderHome() {
   $('#exam-type').textContent = curCourse().examType === 'blank' ? '填空题' : '单选题';
   const total = BANK().length;
   const done = Object.values(curState().q).filter(s => (s.r || s.w)).length;
-  const wCnt = Object.values(curState().q).filter(s => s.w > 0).length;
+  const wCnt = [...Object.values(curState().q), ...Object.values(curState().e)].filter(wrongCount).length;
   $('#home-summary').innerHTML =
     `${curCourse().key === 'c' ? '填空题' : '客观题'}共 <b>${total}</b> 题 · 已作答 <b>${done}</b> 题 · 错题本 <b>${wCnt}</b> 题${ESSAYS().length ? ` · 大题 <b>${ESSAYS().length}</b> 项` : ''} · 模拟考试 <b>${curState().examHist.length}</b> 次`;
   $('#home-tip').innerHTML = `💡 <b>使用说明</b>：${curCourse().tip} ☁️ <b>账号同步</b>：右上角登录/注册后，进度自动同步到云端，换设备登录同一账号即可继续；「选课」可切换其他科目，各科进度独立。未登录时进度只存在本机浏览器。`;
@@ -325,7 +360,7 @@ const quiz = {
 
   pool() {
     let p = BANK().filter(q => !this.ch || q.ch === this.ch);
-    if (this.mode === 'wrong') p = p.filter(q => (curState().q[q.id] || {}).w > 0);
+    if (this.mode === 'wrong') p = p.filter(q => wrongCount(curState().q[q.id]));
     return p;
   },
 
@@ -481,12 +516,7 @@ const quiz = {
   },
 
   record(ok) {
-    const q = this.q;
-    const cs = curState();
-    const s = cs.q[q.id] = cs.q[q.id] || { r: 0, w: 0, seen: true };
-    const t = cs.t[topicKey(q)] = cs.t[topicKey(q)] || { r: 0, w: 0 };
-    s.seen = true; s.last = ok ? 'r' : 'w';
-    if (ok) { s.r++; t.r++; } else { s.w++; t.w++; }
+    recordAnswer(this.q, ok);
     save();
   },
 
@@ -567,11 +597,7 @@ const essay = {
   },
 
   grade(ok) {
-    const cs = curState();
-    const s = cs.e[this.item.id] = cs.e[this.item.id] || { r: 0, w: 0 };
-    const t = cs.t[topicKey(this.item)] = cs.t[topicKey(this.item)] || { r: 0, w: 0 };
-    s.seen = true; s.last = ok ? 'r' : 'w';
-    if (ok) { s.r++; t.r++; } else { s.w++; t.w++; }
+    recordAnswer(this.item, ok, 'e');
     save();
     this.pick();
   }
@@ -689,11 +715,7 @@ const exam = {
   },
 
   record(q, ok) {
-    const cs = curState();
-    const s = cs.q[q.id] = cs.q[q.id] || { r: 0, w: 0, seen: true };
-    const t = cs.t[topicKey(q)] = cs.t[topicKey(q)] || { r: 0, w: 0 };
-    s.seen = true; s.last = ok ? 'r' : 'w';
-    if (ok) { s.r++; t.r++; } else { s.w++; t.w++; }
+    recordAnswer(q, ok);
   },
 
   resultView(r) {
@@ -760,10 +782,10 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 // ---------------- 错题本 ----------------
 function renderWrong() {
   const cs = curState();
-  const wrongQ = BANK().filter(q => (cs.q[q.id] || {}).w > 0)
-    .sort((a, b) => cs.q[b.id].w - cs.q[a.id].w);
-  const wrongE = ESSAYS().filter(x => (cs.e[x.id] || {}).w > 0)
-    .sort((a, b) => cs.e[b.id].w - cs.e[a.id].w);
+  const wrongQ = BANK().filter(q => wrongCount(cs.q[q.id]))
+    .sort((a, b) => wrongCount(cs.q[b.id]) - wrongCount(cs.q[a.id]));
+  const wrongE = ESSAYS().filter(x => wrongCount(cs.e[x.id]))
+    .sort((a, b) => wrongCount(cs.e[b.id]) - wrongCount(cs.e[a.id]));
   const el = $('#wrong-body');
   if (!wrongQ.length && !wrongE.length) {
     el.innerHTML = `<div class="empty">暂无错题。答错的题目会自动出现在这里，并提高后续考查频率。</div>`;
@@ -775,7 +797,7 @@ function renderWrong() {
     wrongQ.forEach(q => {
       const s = cs.q[q.id];
       html += `<div class="wrong-item">
-        <div class="wrong-head"><span class="chip">${CHAPTERS()[q.ch - 1]}</span><span class="chip chip-topic">${esc(q.topic)}</span><span class="wrong-cnt">错 ${s.w} 次</span></div>
+        <div class="wrong-head"><span class="chip">${CHAPTERS()[q.ch - 1]}</span><span class="chip chip-topic">${esc(q.topic)}</span><span class="wrong-cnt">错 ${wrongCount(s)} 次</span></div>
         <div class="wrong-stem">${questionStem(q)}</div>
       </div>`;
     });
@@ -785,7 +807,7 @@ function renderWrong() {
     wrongE.forEach(x => {
       const s = cs.e[x.id];
       html += `<div class="wrong-item">
-        <div class="wrong-head"><span class="chip">${CHAPTERS()[x.ch - 1]}</span><span class="chip chip-topic">${esc(x.topic)}</span><span class="wrong-cnt">错 ${s.w} 次</span></div>
+        <div class="wrong-head"><span class="chip">${CHAPTERS()[x.ch - 1]}</span><span class="chip chip-topic">${esc(x.topic)}</span><span class="wrong-cnt">错 ${wrongCount(s)} 次</span></div>
         <div class="wrong-stem">${esc(x.title)}</div>
       </div>`;
     });
@@ -797,9 +819,9 @@ function renderWrong() {
   el.innerHTML = html;
   $('#btn-clear-wrong').addEventListener('click', () => {
     if (!confirm('确定清空所有错题记录？（不影响已答对/错的历史统计）')) return;
-    Object.values(cs.q).forEach(s => s.w = 0);
-    Object.values(cs.e).forEach(s => s.w = 0);
-    Object.values(cs.t).forEach(s => s.w = 0);
+    for (const group of [cs.q, cs.e, cs.t]) {
+      for (const s of Object.values(group)) s.clearedWrong = s.w;
+    }
     save(); renderWrong();
   });
 }
@@ -815,7 +837,7 @@ function renderStats() {
   html += `<div class="stat-cards">
     <div class="stat-card"><div class="stat-num">${totalQ + totalE}</div><div>累计答题</div></div>
     <div class="stat-card"><div class="stat-num">${totalQ + totalE ? Math.round(100 * right / (totalQ + totalE)) : '-'}%</div><div>总正确率</div></div>
-    <div class="stat-card"><div class="stat-num">${Object.values(cs.q).filter(s => s.w > 0).length + Object.values(cs.e).filter(s => s.w > 0).length}</div><div>错题数</div></div>
+    <div class="stat-card"><div class="stat-num">${Object.values(cs.q).filter(wrongCount).length + Object.values(cs.e).filter(wrongCount).length}</div><div>错题数</div></div>
   </div>`;
 
   html += `<h3>各部分正确率</h3><div class="stat-list">`;
@@ -849,6 +871,20 @@ function renderStats() {
     html += `</div>`;
   }
 
+  const graded = ESSAYS().filter(x => cs.e[x.id]?.seen || cs.e[x.id]?.r || cs.e[x.id]?.w)
+    .sort((a, b) => (cs.e[b.id].at || 0) - (cs.e[a.id].at || 0));
+  if (graded.length) {
+    html += `<h3>大题自评记录（${graded.length} / ${ESSAYS().length}）</h3>`;
+    for (const item of graded) {
+      const entry = cs.e[item.id];
+      const last = entry.last === 'r' ? '掌握了' : entry.last === 'w' ? '没掌握' : '已自评';
+      html += `<div class="wrong-item essay-record">
+        <div class="wrong-head"><span class="chip">上次${last}</span>
+        <span>掌握 ${Number(entry.r)} 次 · 没掌握 ${Number(entry.w)} 次</span></div>
+        <div class="wrong-stem">${esc(item.title)}</div></div>`;
+    }
+  }
+
   if (cs.examHist.length) {
     html += `<h3>模拟考试记录（最近 ${Math.min(10, cs.examHist.length)} 次）</h3><div class="stat-list">`;
     cs.examHist.slice().reverse().slice(0, 10).forEach(h => {
@@ -869,7 +905,7 @@ function renderStats() {
     <button class="btn btn-bad" id="btn-reset">清空本课程全部记录</button>
     <input type="file" id="import-file" accept=".json" class="hidden">
   </div><div class="stat-note">${user
-    ? `已登录 <b>${esc(displayName(user.email))}</b>：每次答题后自动同步到账号云端，换设备登录同一账号即可继续；导出/导入仅作为离线备份手段。`
+    ? `已登录 <b>${esc(displayName(user))}</b>：每次答题后自动同步到账号云端，换设备登录同一账号即可继续；导出/导入仅作为离线备份手段。`
     : '未登录：进度仅保存在本浏览器 localStorage 中，换设备或清理浏览器前请先导出备份；点击右上角「登录 / 注册」可开启云端同步。'}</div>`;
   el.innerHTML = html;
 
@@ -884,7 +920,9 @@ function renderStats() {
   $('#import-file').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
     const reader = new FileReader();
+    const owner = localKey();
     reader.onload = () => {
+      if (owner !== localKey()) return;
       try {
         const data = JSON.parse(reader.result);
         const key = curCourse().key;
@@ -903,7 +941,7 @@ function renderStats() {
   });
   $('#btn-reset').addEventListener('click', () => {
     if (!confirm('确定清空当前课程的全部答题记录？此操作不可恢复（建议先导出备份）')) return;
-    state.courses[curCourse().key] = courseDefault();
+    state.courses[curCourse().key] = { ...courseDefault(), resetAt: Date.now() };
     save(); renderStats();
   });
 }
@@ -912,27 +950,39 @@ function renderStats() {
 const sb = (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && window.supabase)
   ? window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY)
   : null;
-let user = null;
 let syncTimer = null;
+let syncing = null;
+let accountVersion = 0;
 
-function pickRich(a, b) {   // 同一题取答题次数多的一条记录（合并时防丢数据）
-  if (!a) return b;
-  if (!b) return a;
-  return (a.r + a.w) >= (b.r + b.w) ? a : b;
+function mergeRecord(a, b) {
+  if (!a || !b) return a || b;
+  const clearedWrong = Math.max(a.clearedWrong || 0, b.clearedWrong || 0);
+  const latest = (a.at || 0) === (b.at || 0)
+    ? (a.r + a.w >= b.r + b.w ? a : b)
+    : ((a.at || 0) > (b.at || 0) ? a : b);
+  if (!a.counts && !b.counts) return { ...latest, clearedWrong };
+  const counts = { ...(a.counts || { base: [a.r, a.w] }) };
+  for (const [id, pair] of Object.entries(b.counts || { base: [b.r, b.w] })) {
+    const prev = counts[id] || [0, 0];
+    // 旧版汇总没有设备信息，保留较完整的一份，防止重复计入历史。
+    counts[id] = id === 'base'
+      ? (prev[0] + prev[1] >= pair[0] + pair[1] ? prev : pair)
+      : [Math.max(prev[0], pair[0]), Math.max(prev[1], pair[1])];
+  }
+  let r = 0, w = 0;
+  for (const pair of Object.values(counts)) { r += pair[0]; w += pair[1]; }
+  return { ...latest, counts, r, w, clearedWrong };
 }
-function mergeCourse(base, add) {   // 单科状态合并（逐题取较丰富记录）
-  const out = normalizeCourse(JSON.parse(JSON.stringify(base || {})));
-  for (const k of new Set([...Object.keys((add && add.q) || {}), ...Object.keys(out.q)])) {
-    const v = pickRich(out.q[k], add.q && add.q[k]); if (v) out.q[k] = v;
-  }
-  for (const k of new Set([...Object.keys((add && add.e) || {}), ...Object.keys(out.e)])) {
-    const v = pickRich(out.e[k], add.e && add.e[k]); if (v) out.e[k] = v;
-  }
-  for (const k of new Set([...Object.keys((add && add.t) || {}), ...Object.keys(out.t)])) {
-    const v = pickRich(out.t[k], add.t && add.t[k]); if (v) out.t[k] = v;
+function mergeCourse(base, add) {
+  if ((base.resetAt || 0) !== (add.resetAt || 0)) return (base.resetAt || 0) > (add.resetAt || 0) ? base : add;
+  const out = normalizeCourse(JSON.parse(JSON.stringify(base)));
+  for (const group of ['q', 'e', 't']) {
+    for (const [id, item] of Object.entries(add[group] || {})) {
+      out[group][id] = mergeRecord(out[group][id], item);
+    }
   }
   const seen = new Set(out.examHist.map(h => h.ts));
-  out.examHist = out.examHist.concat(((add && add.examHist) || []).filter(h => !seen.has(h.ts)))
+  out.examHist = out.examHist.concat((add.examHist || []).filter(h => !seen.has(h.ts)))
     .sort((a, b) => a.ts - b.ts).slice(-30);
   return out;
 }
@@ -961,198 +1011,309 @@ function setSyncStatus(text, cls) {
 function scheduleSync() {
   if (!sb || !user) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(syncNow, 800);
+  setSyncStatus('同步中…');
+  syncTimer = setTimeout(syncNow, 0);
 }
-async function syncNow() {
-  if (!sb || !user) return;
+
+function refreshViews() {
+  updateHeader();
+  chapterOptions($('#chapter-select'), curState().settings.chapter);
+  $('#count-select').value = curState().settings.count ?? 10;
+  renderCourses();
+  renderHome();
+  if (!$('#page-wrong').classList.contains('hidden')) renderWrong();
+  if (!$('#page-stats').classList.contains('hidden')) renderStats();
+}
+
+// 同一账号的请求串行执行。切换账号后，旧请求不能再修改新账号的状态或界面。
+function syncNow() {
+  if (!sb || !user) return Promise.resolve(false);
   clearTimeout(syncTimer);
-  try {
-    setSyncStatus('同步中…', 'sync-ing');
-    // 推送前先读云端并逐题合并（读-改-写），防止把其他设备刚推送的进度整站覆盖
-    // 逐题合并采用 pickRich（取答题次数多的一条）而非按次累加：
-    // 两设备各自持有同一历史快照，累加会把共同历史重复计数
-    const { data, error: rerr } = await sb.from('hub_progress')
-      .select('state').eq('user_id', user.id).maybeSingle();
-    if (rerr) { setSyncStatus('同步失败', 'sync-err'); return; }
-    let pushState = state;
-    const cloud = data && data.state && Object.keys(data.state).length ? data.state : null;
-    if (cloud) {
-      pushState = cloud.courses ? mergeStates(state, cloud) : mergeStates(state, {});
-      if (!cloud.courses) {
-        const la = legacyCloudToLa(cloud);
-        if (la) pushState.courses.la = mergeCourse(pushState.courses.la, la);
-      }
+  if (syncing) return syncing;
+  const version = accountVersion;
+  setSyncStatus('同步中…');
+  syncing = syncAccount(user.id, version).catch(() => {
+    if (version === accountVersion) {
+      setSyncStatus(dirty ? '仅存本机 · 重试' : '读取失败 · 重试', 'sync-err');
     }
-    pushState.updatedAt = Date.now();
-    const { error } = await sb.from('hub_progress').upsert(
-      { user_id: user.id, state: pushState, updated_at: new Date().toISOString() },
-      { onConflict: 'user_id' }
-    );
-    if (!error && pushState !== state) {
-      state = normalizeState(pushState);
-      localStorage.setItem(LS_KEY, JSON.stringify(state));
-    }
-    setSyncStatus(error ? '同步失败' : '已同步', error ? 'sync-err' : 'sync-ok');
-  } catch (e) { setSyncStatus('同步失败', 'sync-err'); }
+    return false;
+  }).finally(() => {
+    if (version === accountVersion) syncing = null;
+  });
+  return syncing;
 }
-async function pullCloud() {   // 登录/刷新后：本地与云端合并（逐题取较丰富记录，防丢数据）
-  if (!sb || !user) return;
-  try {
-    const { data, error } = await sb.from('hub_progress')
-      .select('state').eq('user_id', user.id).maybeSingle();
-    if (error) { setSyncStatus('读取云端失败', 'sync-err'); return; }
-    const cloud = data && data.state && Object.keys(data.state).length ? data.state : null;
-    if (!cloud) {
-      // 云端无存档：尝试从旧版线代站的 progress 表迁移一次
-      try {
-        const { data: legacy } = await sb.from('progress')
-          .select('state').eq('user_id', user.id).maybeSingle();
-        const la = legacyCloudToLa(legacy && legacy.state);
-        if (la) {
-          state.courses.la = mergeCourse(state.courses.la, la);
-          setSyncStatus('已迁移旧站进度', 'sync-ok');
-        }
-      } catch (e) {}
-      await syncNow(); return;
+
+async function syncAccount(uid, version) {
+  let conflicts = 0;
+  while (version === accountVersion) {
+    const { data: row, error } = await sb.from('hub_progress')
+      .select('state,updated_at').eq('user_id', uid).maybeSingle();
+    if (error) throw error;
+    if (version !== accountVersion) return false;
+
+    let cloud = row?.state;
+    if (!cloud || !Object.keys(cloud).length) {
+      // 旧表暂时读不到时保留迁移机会。
+      const legacy = await sb.from('progress').select('state').eq('user_id', uid).maybeSingle();
+      if (legacy.error && !['PGRST205', '42P01'].includes(legacy.error.code)) throw legacy.error;
+      if (version !== accountVersion) return false;
+      cloud = legacy.data?.state;
     }
-    if (cloud.courses) {
+    if (cloud?.courses) {
       state = mergeStates(state, cloud);
-      state.updatedAt = Date.now();
-      localStorage.setItem(LS_KEY, JSON.stringify(state));
-      await syncNow();
-      setSyncStatus('已同步', 'sync-ok');
     } else {
-      // 云端存的是旧版线代单科格式 → 并入线代科
       const la = legacyCloudToLa(cloud);
       if (la) state.courses.la = mergeCourse(state.courses.la, la);
-      state.updatedAt = Date.now();
-      localStorage.setItem(LS_KEY, JSON.stringify(state));
-      await syncNow();
-      setSyncStatus('已合并旧站数据', 'sync-ok');
     }
-  } catch (e) { setSyncStatus('读取云端失败', 'sync-err'); }
+    const needsWrite = dirty || !row?.state?.courses;
+    dirty = needsWrite;
+    persistLocal();
+    refreshViews();
+
+    if (needsWrite) {
+      const start = revision;
+      // 用读到的版本做条件更新。另一台设备先保存时，重新读取、合并后再写入。
+      const updated_at = new Date(Math.max(Date.now(), (Date.parse(row?.updated_at) || 0) + 1)).toISOString();
+      const body = { state: JSON.parse(JSON.stringify(state)), updated_at };
+      const result = row
+        ? await sb.from('hub_progress').update(body).eq('user_id', uid)
+          .eq('updated_at', row.updated_at).select('user_id').maybeSingle()
+        : await sb.from('hub_progress').insert({ user_id: uid, ...body }).select('user_id').single();
+      if (version !== accountVersion) return false;
+      if (result.error?.code === '23505' || (!result.error && !result.data)) {
+        if (++conflicts < 5) continue;
+        throw new Error('too many concurrent edits');
+      }
+      if (result.error) throw result.error;
+      if (revision !== start) continue;  // 上传过程中又做了题
+      dirty = false;
+      persistLocal();
+    }
+    setSyncStatus('已同步', 'sync-ok');
+    return true;
+  }
+  return false;
 }
-function displayName(email) {   // 用户名注册的账号显示用户名部分，邮箱注册的显示邮箱
-  const m = /^(.+)@xdsz\.local$/.exec(email || '');
-  return m ? m[1] : email;
+
+function displayName(account) {
+  return account.user_metadata?.username || (account.email || '').replace(/@xdsz\.local$/, '');
 }
+
 function renderAccount() {
   const el = $('#account-area');
   if (!sb) {
-    el.innerHTML = '<span class="sync-chip sync-err" title="config.js 未配置 Supabase">云同步未配置</span>';
-    return;
-  }
-  if (user) {
-    el.innerHTML = `<span class="user-chip" title="${esc(user.email)}">👤 ${esc(displayName(user.email))}</span>
-      <span class="sync-chip sync-ing" id="sync-chip">…</span>
+    el.innerHTML = '<span class="sync-chip sync-err">云同步未配置</span>';
+  } else if (user) {
+    el.innerHTML = `<span class="user-chip">👤 ${esc(displayName(user))}</span>
+      <button class="sync-chip sync-ing" id="sync-chip" title="点击重新同步" aria-live="polite">同步中…</button>
       <button class="btn btn-sm" id="btn-logout">退出</button>`;
+    $('#sync-chip').addEventListener('click', syncNow);
     $('#btn-logout').addEventListener('click', logout);
   } else {
-    el.innerHTML = `<button class="btn btn-sm btn-primary" id="btn-auth-open">登录 / 注册</button>`;
+    el.innerHTML = '<button class="btn btn-sm btn-primary" id="btn-auth-open">登录 / 注册</button>';
     $('#btn-auth-open').addEventListener('click', openAuth);
   }
 }
-function openAuth() {
-  $('#auth-msg').textContent = ''; $('#auth-msg').className = 'auth-msg';
-  $('#auth-modal').classList.remove('hidden');
-  $('#auth-email').focus();
+
+function changeAccount(next, transferGuest = false) {
+  if (next?.id === user?.id) return;
+  clearTimeout(syncTimer);
+  accountVersion++;
+  syncing = null;
+  const guest = !user && transferGuest && hasRecords(state) ? state : null;
+  const currentCourse = state.ui.cur;
+  const leaving = !!user;
+  user = next;
+  state = loadLocal();
+  if (guest && user) {
+    // 游客在本机清空某门课不能清掉账号里该课程的云端记录。
+    for (const course of Object.values(guest.courses)) delete course.resetAt;
+    state = mergeStates(state, guest);
+    dirty = true;
+    persistLocal();
+    // 移入成功后保留空游客存档，防止再次迁移旧站数据。
+    localStorage.setItem(LS_KEY, JSON.stringify(defaultState()));
+    localStorage.removeItem(LS_KEY + ':device');
+  }
+  if (!leaving) state.ui.cur = currentCourse;
+  if (leaving) {
+    exam.abort();
+    $('#auth-account').value = '';
+    $('#wrong-body').replaceChildren();
+    $('#stats-body').replaceChildren();
+    $('#quiz-body').replaceChildren();
+    $('#exam-body').replaceChildren();
+    show('courses');
+  }
+  closeAuth();
+  renderAccount();
+  refreshViews();
+  // 不在 onAuthStateChange 的回调中等待另一条 Supabase 请求。
+  if (user) scheduleSync();
 }
-function closeAuth() { $('#auth-modal').classList.add('hidden'); }
+
+const loginHint = $('#auth-hint').textContent;
+const registrationHint = '自取一个账号，支持中文、数字和符号。注册后自动登录，无需邮箱。请记好账号和密码，普通账号无法通过邮件找回密码。';
+
+function openAuth() {
+  if (exam.running) { alert('请先完成本次考试，再登录账号。'); return; }
+  switchAuthTab(false);
+  $('#merge-option').classList.toggle('hidden', !hasRecords(state));
+  $('#auth-modal').classList.remove('hidden');
+  $('#auth-account').focus();
+}
+function closeAuth() {
+  $('#auth-modal').classList.add('hidden');
+  $('#auth-password').value = '';
+}
 function switchAuthTab(reg) {
   $('#tab-login').classList.toggle('active', !reg);
   $('#tab-reg').classList.toggle('active', reg);
-  $('#auth-submit').textContent = reg ? '注册' : '登录';
+  $('#auth-submit').textContent = reg ? '注册并登录' : '登录';
   $('#auth-password').autocomplete = reg ? 'new-password' : 'current-password';
-  $('#auth-msg').textContent = ''; $('#auth-msg').className = 'auth-msg';
+  $('#auth-password').placeholder = reg ? '密码（至少 6 位）' : '密码';
+  $('#auth-account').placeholder = reg ? '设置账号，如 小宇2026' : '账号';
+  $('#auth-hint').textContent = reg ? registrationHint : loginHint;
+  $('#merge-guest').checked = reg && hasRecords(state);
+  $('#auth-msg').textContent = '';
 }
-async function submitAuth() {
-  if (!sb) { $('#auth-msg').textContent = '云同步未配置，请先在 config.js 填入 Supabase 信息'; $('#auth-msg').className = 'auth-msg err'; return; }
-  let raw = $('#auth-email').value.trim();
+function authMessage(text) {
+  $('#auth-msg').textContent = text;
+  $('#auth-msg').className = 'auth-msg err';
+}
+
+// 普通账号沿用旧站标识。把中文、空格和特殊字符转成确定的 ASCII 标识，
+// 只作为 Auth 的内部登录名，账号原文保存在用户资料中，存档始终使用用户 ID。
+function accountAddress(raw) {
+  const name = raw.normalize('NFC').toLowerCase();
+  if (/^[\w-]{1,64}$/.test(name)) return name + '@xdsz.local';
+  if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(name)) return name;
+  const bytes = new TextEncoder().encode(name);
+  if (bytes.length > 96) return null;
+  const hex = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
+  const parts = hex.match(/.{1,60}/g);
+  const local = parts.shift();
+  return 'u-' + local + '@' + [...parts, 'id.xdsz.local'].join('.');
+}
+
+function authError(error) {
+  const code = error.code || error.error_code;
+  if (code === 'user_already_exists' || code === 'email_exists' || /already registered/i.test(error.message)) {
+    return '这个账号已注册，请直接登录或换一个账号。';
+  }
+  if (code === 'email_not_confirmed') return '这个旧账号上次未完成注册，请切到“注册”用原账号和密码重试。';
+  if (code === 'invalid_credentials' || /invalid login/i.test(error.message)) return '账号或密码不正确，请重试。';
+  if (code === 'weak_password') return '请换一个更强的密码，至少 6 位。';
+  if (code === 'email_address_invalid') return '这个账号格式暂不支持，请换一个账号。';
+  if (error.status === 429) return '操作太频繁，请稍后再试。';
+  if (!error.status || error.status >= 500) return '暂时连接不上服务器，请稍后重试。';
+  return '暂时无法完成操作，请检查账号和密码后重试。';
+}
+
+async function registerAccount(username, email, password) {
+  // 后台设置变更时也不要误发注册邮件，或让用户注册一个无法登录的账号。
+  const settings = await fetch(window.SUPABASE_URL + '/auth/v1/settings', {
+    headers: { apikey: window.SUPABASE_ANON_KEY }, cache: 'no-store'
+  });
+  if (!settings.ok) throw new Error('settings unavailable');
+  const config = await settings.json();
+  if (!config.mailer_autoconfirm || config.disable_signup || !config.external?.email) {
+    authMessage('注册服务暂未开放，请稍后重试。已有账号仍可登录。');
+    return null;
+  }
+  return sb.auth.signUp({ email, password, options: { data: { username } } });
+}
+
+async function submitAuth(event) {
+  event.preventDefault();
+  if (!sb || user || $('#auth-submit').disabled) return;
+  const username = $('#auth-account').value.trim();
   const password = $('#auth-password').value;
-  const isReg = $('#tab-reg').classList.contains('active');
-  // 支持用户名注册：不含 @ 的输入自动转成内部账号 xxx@xdsz.local（不发任何邮件）
-  let email;
-  if (raw.includes('@')) {
-    email = raw;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('#auth-msg').textContent = '邮箱格式不正确'; $('#auth-msg').className = 'auth-msg err'; return; }
-  } else {
-    if (!/^[\w一-龥-]{2,20}$/.test(raw)) { $('#auth-msg').textContent = '用户名需 2-20 位，仅限中英文、数字、下划线、连字符'; $('#auth-msg').className = 'auth-msg err'; return; }
-    email = raw.toLowerCase() + '@xdsz.local';
-  }
-  if (password.length < 6) { $('#auth-msg').textContent = '密码至少 6 位'; $('#auth-msg').className = 'auth-msg err'; return; }
-  const btn = $('#auth-submit');
-  btn.disabled = true; btn.textContent = isReg ? '注册中…' : '登录中…';
+  const reg = $('#tab-reg').classList.contains('active');
+  if (!username) return authMessage('请输入账号。');
+  const email = accountAddress(username);
+  if (!email || email.length > 254) return authMessage('账号太长，请缩短一些。');
+  if (reg && password.length < 6) return authMessage('密码至少 6 位。');
+  const transfer = $('#merge-guest').checked;
+  const controls = $$('#auth-modal button, #auth-modal input');
+  controls.forEach(el => { el.disabled = true; });
+  $('#auth-submit').textContent = reg ? '注册中…' : '登录中…';
+  $('#auth-msg').textContent = '';
   try {
-    const { data, error } = isReg
-      ? await sb.auth.signUp({ email, password })
+    let result = reg
+      ? await registerAccount(username, email, password)
       : await sb.auth.signInWithPassword({ email, password });
-    if (error) {
-      $('#auth-msg').textContent = (isReg && error.message.includes('already registered') ? '该邮箱已注册，请切换到登录' : error.message);
-      $('#auth-msg').className = 'auth-msg err';
-    } else if (data.session) {
-      user = data.session.user;
-      closeAuth();
-      renderAccount();
-      await pullCloud();
-      renderCourses();
-      renderHome();
-    } else {
-      $('#auth-msg').textContent = '注册成功！请在邮箱中点击确认链接后再登录';
-      $('#auth-msg').className = 'auth-msg ok';
+    if (!result) return;
+    // 兼容旧站曾直接拼接中文用户名的账号。
+    if (!reg && result.error?.code === 'invalid_credentials' && /^[\w一-龥-]{2,20}$/.test(username)
+        && /[一-龥]/.test(username)) {
+      result = await sb.auth.signInWithPassword({ email: username.toLowerCase() + '@xdsz.local', password });
     }
+    if (result.error) return authMessage(authError(result.error));
+    if (!result.data.session) return authMessage('未能建立登录会话，请稍后重试。');
+    changeAccount(result.data.session.user, transfer);
   } catch (e) {
-    $('#auth-msg').textContent = '网络错误：' + e.message;
-    $('#auth-msg').className = 'auth-msg err';
+    authMessage('网络连接失败，请稍后重试。');
+  } finally {
+    controls.forEach(el => { el.disabled = false; });
+    $('#auth-submit').textContent = reg ? '注册并登录' : '登录';
   }
-  btn.disabled = false;
-  btn.textContent = isReg ? '注册' : '登录';
 }
+
 async function logout() {
-  // 先冲刷未同步的进度，再退出登录（signOut 会触发 onAuthStateChange 置空 user）
-  if (sb && user) { try { await syncNow(); } catch (e) {} }
-  if (sb) { try { await sb.auth.signOut(); } catch (e) {} }
-  user = null;
-  renderAccount();
-  renderCourses();
-  renderHome();
+  if (!sb || !user) return;
+  if (exam.running && !confirm('退出将终止本次考试，确定退出？')) return;
+  const version = accountVersion;
+  const button = $('#btn-logout');
+  button.disabled = true;
+  try {
+    if (dirty && !await syncNow() && !confirm('还有进度只保存在这台设备。退出后需在本机重新登录此账号才能补传，仍要退出吗？')) return;
+    if (version !== accountVersion) return;
+    const { error } = await sb.auth.signOut({ scope: 'local' });
+    if (version !== accountVersion) return;
+    if (error) throw error;
+    changeAccount(null);
+  } catch (e) {
+    if (version === accountVersion) alert('退出失败，请检查网络后重试。');
+  } finally { button.disabled = false; }
 }
 
 // ---------------- 启动 ----------------
 document.addEventListener('DOMContentLoaded', async () => {
   $$('nav button').forEach(b => b.addEventListener('click', () => show(b.dataset.page)));
-  updateHeader();
-  chapterOptions($('#chapter-select'), curState().settings.chapter);
-  $('#count-select').value = curState().settings.count ?? 10;
   $('#chapter-select').addEventListener('change', e => { curState().settings.chapter = parseInt(e.target.value, 10); save(); });
   $('#count-select').addEventListener('change', e => { curState().settings.count = parseInt(e.target.value, 10); save(); });
-  renderAccount();
   $('#tab-login').addEventListener('click', () => switchAuthTab(false));
   $('#tab-reg').addEventListener('click', () => switchAuthTab(true));
-  $('#auth-submit').addEventListener('click', submitAuth);
+  $('#auth-form').addEventListener('submit', submitAuth);
   $('#auth-close').addEventListener('click', closeAuth);
-  $('#auth-modal').addEventListener('click', e => { if (e.target.id === 'auth-modal') closeAuth(); });
+  $('#auth-modal').addEventListener('click', e => {
+    if (e.target.id === 'auth-modal' && !$('#auth-submit').disabled) closeAuth();
+  });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !$('#auth-modal').classList.contains('hidden')) submitAuth();
+    if (e.key === 'Escape' && !$('#auth-submit').disabled) closeAuth();
   });
   if (sb) {
     const { data } = await sb.auth.getSession();
     if (data.session) {
-      user = data.session.user;
-      renderAccount();
-      await pullCloud();
+      const account = data.session.user;
+      const legacy = hasRecords(state) && !localStorage.getItem(LS_KEY + ':' + account.id);
+      const transfer = legacy && confirm('发现旧版本机答题记录。要将它们转入当前账号“' + displayName(account) + '”吗？取消则保留在游客模式。');
+      changeAccount(account, transfer);
     }
     sb.auth.onAuthStateChange((event, session) => {
-      user = session ? session.user : null;
-      renderAccount();
-      if (session) pullCloud().then(() => { renderCourses(); renderHome(); });
-      else { renderCourses(); renderHome(); }
+      // 当前窗口提交的登录由 submitAuth 处理，以便使用用户选定的迁移选项。
+      if (event === 'SIGNED_IN' && $('#auth-submit').disabled) return;
+      changeAccount(session?.user || null);
     });
-    // 页面隐藏/关闭时立即把改动同步到云端
+    window.addEventListener('online', syncNow);
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && sb && user) syncNow();
+      if (document.visibilityState === 'visible' || dirty) syncNow();
     });
-    window.addEventListener('beforeunload', () => { if (sb && user) syncNow(); });
+    window.addEventListener('pagehide', () => { if (dirty) syncNow(); });
   }
+  renderAccount();
+  refreshViews();
   if (new URLSearchParams(location.search).get('course') === 'c') selectCourse('c');
   else show('courses');
 });

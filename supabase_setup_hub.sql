@@ -5,7 +5,7 @@
 --       第一次登录时会自动把旧站 progress 里的进度迁移到本表。
 -- ============================================================
 
--- 每用户一行进度存档（state 为前端整站 state 的 JSON，含三科进度）
+-- 每用户一行进度存档（state 为前端整站 state 的 JSON，含四科进度）
 create table if not exists public.hub_progress (
   id         uuid primary key default gen_random_uuid(),
   user_id    uuid not null unique references auth.users (id) on delete cascade,
@@ -33,6 +33,6 @@ create policy "own hub delete" on public.hub_progress
   for delete using (auth.uid() = user_id);
 
 -- ============================================================
--- 无需改动 Authentication 设置：与旧站共用同一项目的
--- Email 登录（Confirm email 已关闭、用户名转 xxx@xdsz.local 均沿用）
+-- 在 Authentication → Sign In / Providers 启用 Email 及新用户注册，
+-- 关闭 Confirm email 后保存。此设置适用于共用该项目的所有站点。
 -- ============================================================
