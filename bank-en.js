@@ -1662,10 +1662,10 @@ window.ENGLISH_BANK = [
   {
     "id": "final-choice-01",
     "type": "single",
-    "stem": "The gentleman look s  about 60, and his gray hair  i s neatly combed into a(n) ____________ style.",
+    "stem": "The gentleman looks about 60, and his gray hair is neatly combed into a(n) ____________ style.",
     "options": [
       "perishable",
-      "r eliable",
+      "reliable",
       "available",
       "fashionable"
     ],
@@ -1678,9 +1678,14 @@ window.ENGLISH_BANK = [
         "numbers": [
           1
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          1
+        ]
       }
-    ],
-    "review_reason": "题干拆字需核验原页面。"
+    ]
   },
   {
     "id": "final-choice-02",
@@ -1701,13 +1706,19 @@ window.ENGLISH_BANK = [
         "numbers": [
           2
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          2
+        ]
       }
     ]
   },
   {
     "id": "final-choice-03",
     "type": "single",
-    "stem": "The model impressed us with her modest and approachable manner, as she did not ______ her fans ’  requests.",
+    "stem": "The model impressed us with her modest and approachable manner, as she did not ______ her fans’ requests.",
     "options": [
       "agree",
       "reply",
@@ -1723,6 +1734,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           3
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          3
+        ]
       }
     ]
   },
@@ -1734,20 +1751,25 @@ window.ENGLISH_BANK = [
       "hollow",
       "hasty",
       "holy",
-      "h arsh"
+      "harsh"
     ],
-    "answer": "h arsh",
+    "answer": "harsh",
     "answer_source": "AI参考答案",
-    "explanation": "AI解析：严酷的冬天；空格内字符为辅助功能树原样，需复核视觉排版。",
+    "explanation": "AI解析：harsh 严酷的；hasty 匆忙的，hollow 空的，holy 神圣的。",
     "sources": [
       {
         "homework": "期末作业",
         "numbers": [
           4
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          4
+        ]
       }
-    ],
-    "review_reason": "选项拆字需核验原页面。"
+    ]
   },
   {
     "id": "final-choice-05",
@@ -1755,22 +1777,27 @@ window.ENGLISH_BANK = [
     "stem": "Interestingly, there seems to be no fixed ______ for judging what is in fashion and what is not.",
     "options": [
       "dorm",
-      "n orm",
+      "norm",
       "form",
-      "co r m"
+      "corm"
     ],
-    "answer": "n orm",
+    "answer": "norm",
     "answer_source": "AI参考答案",
-    "explanation": "AI解析：norm 指标准；选项内部空格需复核。",
+    "explanation": "AI解析：norm 指标准/规范；form 形式，dorm 宿舍，corm 球茎。",
     "sources": [
       {
         "homework": "期末作业",
         "numbers": [
           5
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          5
+        ]
       }
-    ],
-    "review_reason": "选项拆字需核验原页面。"
+    ]
   },
   {
     "id": "final-choice-06",
@@ -1778,22 +1805,27 @@ window.ENGLISH_BANK = [
     "stem": "Your inexperience is a(n) ______ and will allow you to think in original and unconventional ways.",
     "options": [
       "aspect",
-      "a sset",
+      "asset",
       "assert",
       "assess"
     ],
-    "answer": "a sset",
+    "answer": "asset",
     "answer_source": "AI参考答案",
-    "explanation": "AI解析：asset 指优势；选项内部空格需复核。",
+    "explanation": "AI解析：asset 指财富/有利条件；aspect 方面，assert 断言，assess 评估。",
     "sources": [
       {
         "homework": "期末作业",
         "numbers": [
           6
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          6
+        ]
       }
-    ],
-    "review_reason": "选项拆字需核验原页面。"
+    ]
   },
   {
     "id": "final-choice-07",
@@ -1814,13 +1846,19 @@ window.ENGLISH_BANK = [
         "numbers": [
           7
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          7
+        ]
       }
     ]
   },
   {
     "id": "final-choice-08",
     "type": "single",
-    "stem": "The retailers ’  ______ in Al-powered styling recommendations have personalized the shopping experience.",
+    "stem": "The retailers’ ______ in Al-powered styling recommendations have personalized the shopping experience.",
     "options": [
       "payments",
       "accomplishments",
@@ -1829,16 +1867,22 @@ window.ENGLISH_BANK = [
     ],
     "answer": "accomplishments",
     "answer_source": "AI参考答案",
-    "explanation": "AI解析：accomplishments 表示成就；原文 Al 字形及句意需复核。",
+    "explanation": "AI解析：accomplishments 表示成就；原文为 Al-powered（疑为 AI-powered），参考答案依据不足。",
     "sources": [
       {
         "homework": "期末作业",
         "numbers": [
           8
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          8
+        ]
       }
     ],
-    "review_reason": "AI／Al 字形及选项与句意均需核验，参考答案依据不足。"
+    "review_reason": "页面原文为 Al-powered（疑为 AI-powered）；accomplishments 为 AI 参考、依据不足"
   },
   {
     "id": "final-choice-09",
@@ -1856,6 +1900,12 @@ window.ENGLISH_BANK = [
     "sources": [
       {
         "homework": "期末作业",
+        "numbers": [
+          9
+        ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
         "numbers": [
           9
         ]
@@ -1881,6 +1931,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           10
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          10
+        ]
       }
     ]
   },
@@ -1900,6 +1956,12 @@ window.ENGLISH_BANK = [
     "sources": [
       {
         "homework": "期末作业",
+        "numbers": [
+          11
+        ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
         "numbers": [
           11
         ]
@@ -1925,6 +1987,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           12
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          12
+        ]
       }
     ]
   },
@@ -1947,6 +2015,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           13
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          13
+        ]
       }
     ]
   },
@@ -1957,7 +2031,7 @@ window.ENGLISH_BANK = [
     "options": [
       "In detail",
       "In general",
-      "In  time",
+      "In time",
       "In particular"
     ],
     "answer": "In general",
@@ -1969,6 +2043,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           14
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          14
+        ]
       }
     ]
   },
@@ -1977,10 +2057,10 @@ window.ENGLISH_BANK = [
     "type": "single",
     "stem": "We are very pleased she will continue to train our senior fashion team ______.",
     "options": [
-      "on  the whole",
-      "on  the contrary",
+      "on the whole",
+      "on the contrary",
       "on a regular basis",
-      "on  the other hand"
+      "on the other hand"
     ],
     "answer": "on a regular basis",
     "answer_source": "AI参考答案",
@@ -1988,6 +2068,12 @@ window.ENGLISH_BANK = [
     "sources": [
       {
         "homework": "期末作业",
+        "numbers": [
+          15
+        ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
         "numbers": [
           15
         ]
@@ -2013,6 +2099,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           16
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          16
+        ]
       }
     ]
   },
@@ -2032,6 +2124,12 @@ window.ENGLISH_BANK = [
     "sources": [
       {
         "homework": "期末作业",
+        "numbers": [
+          17
+        ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
         "numbers": [
           17
         ]
@@ -2057,6 +2155,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           18
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          18
+        ]
       }
     ]
   },
@@ -2076,6 +2180,12 @@ window.ENGLISH_BANK = [
     "sources": [
       {
         "homework": "期末作业",
+        "numbers": [
+          19
+        ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
         "numbers": [
           19
         ]
@@ -2101,6 +2211,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           20
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          20
+        ]
       }
     ]
   },
@@ -2115,6 +2231,12 @@ window.ENGLISH_BANK = [
     "sources": [
       {
         "homework": "期末作业",
+        "numbers": [
+          21
+        ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
         "numbers": [
           21
         ]
@@ -2136,6 +2258,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           22
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          22
+        ]
       }
     ],
     "prompt": "Individuality is very important because it makes people who they are."
@@ -2151,6 +2279,12 @@ window.ENGLISH_BANK = [
     "sources": [
       {
         "homework": "期末作业",
+        "numbers": [
+          23
+        ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
         "numbers": [
           23
         ]
@@ -2172,6 +2306,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           24
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          24
+        ]
       }
     ],
     "prompt": "Showing your personality through your choice of clothing can also attract people to you."
@@ -2190,6 +2330,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           25
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          25
+        ]
       }
     ],
     "prompt": "No matter how ridiculous you think it looks, you might just be the person to pull it off."
@@ -2198,7 +2344,7 @@ window.ENGLISH_BANK = [
     "id": "final-translation-26",
     "type": "translation",
     "direction": "中译英",
-    "stem": "中国国际大学生时装周始于 2013 年，每年在北京举行。",
+    "stem": "中国国际大学生时装周始于2013年，每年在北京举行。",
     "answer": "China International College Students Fashion Week began in 2013 and is held in Beijing every year.",
     "answer_source": "AI参考答案",
     "explanation": "AI解析：注意保留原意，允许语义等价的表达。",
@@ -2208,9 +2354,15 @@ window.ENGLISH_BANK = [
         "numbers": [
           26
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          26
+        ]
       }
     ],
-    "prompt": "中国国际大学生时装周始于 2013 年，每年在北京举行。"
+    "prompt": "中国国际大学生时装周始于2013年，每年在北京举行。"
   },
   {
     "id": "final-translation-27",
@@ -2223,6 +2375,12 @@ window.ENGLISH_BANK = [
     "sources": [
       {
         "homework": "期末作业",
+        "numbers": [
+          27
+        ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
         "numbers": [
           27
         ]
@@ -2244,6 +2402,12 @@ window.ENGLISH_BANK = [
         "numbers": [
           28
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          28
+        ]
       }
     ],
     "prompt": "通过这一活动，越来越多的学生在时尚界取得了令人瞩目的成就。"
@@ -2252,7 +2416,7 @@ window.ENGLISH_BANK = [
     "id": "final-translation-29",
     "type": "translation",
     "direction": "中译英",
-    "stem": "他们在 T 台上展示的服装风格各异。",
+    "stem": "他们在T台上展示的服装风格各异。",
     "answer": "The clothes they present on the runway come in a variety of styles.",
     "answer_source": "AI参考答案",
     "explanation": "AI解析：注意保留原意，允许语义等价的表达。",
@@ -2262,9 +2426,15 @@ window.ENGLISH_BANK = [
         "numbers": [
           29
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          29
+        ]
       }
     ],
-    "prompt": "他们在 T 台上展示的服装风格各异。"
+    "prompt": "他们在T台上展示的服装风格各异。"
   },
   {
     "id": "final-translation-30",
@@ -2280,8 +2450,1255 @@ window.ENGLISH_BANK = [
         "numbers": [
           30
         ]
+      },
+      {
+        "homework": "课堂小测2026/12/14 12:21:04",
+        "numbers": [
+          30
+        ]
       }
     ],
     "prompt": "他们致力于让世界各地的人们欣赏中国之美，提升中国时尚在全球的影响力。"
+  },
+  {
+    "id": "quiz122139-choice-01",
+    "type": "single",
+    "stem": "____________ have attempted to define more clearly the factors that may allow AI to reshape the job market.",
+    "options": [
+      "Investigators",
+      "Merchants",
+      "Athletes",
+      "Refugees"
+    ],
+    "answer": "Investigators",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：Investigators（调查人员/研究者）与 attempted to define ... factors 搭配；Merchants 商人、Athletes 运动员、Refugees 难民均不合语境。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-02",
+    "number": 2,
+    "direction": "中译英",
+    "prompt": "“斜杠生活方式”的流行表明我们的社会正变得更加多元和包容（inclusive）。",
+    "answer": "The popularity of the “slash lifestyle” shows that our society is becoming more diverse and inclusive.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-03",
+    "number": 3,
+    "direction": "中译英",
+    "prompt": "越来越多的人愿意多花钱买口感更新鲜、更健康的高端有机水果。(premium)",
+    "answer": "More and more people are willing to pay a premium for high-end organic fruit that tastes fresher and is healthier.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-04",
+    "number": 4,
+    "direction": "中译英",
+    "prompt": "从事多重职业既有利，也有弊。",
+    "answer": "Working in multiple careers has both advantages and disadvantages.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-05",
+    "number": 5,
+    "direction": "中译英",
+    "prompt": "他们热衷于在社交媒体上分享自己的职业故事。",
+    "answer": "They are keen on sharing their career stories on social media.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-06",
+    "number": 6,
+    "direction": "英译中",
+    "prompt": "The overwhelming number of applications made the interview process very slow.",
+    "answer": "申请数量之多使面试过程变得非常缓慢。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-07",
+    "number": 7,
+    "direction": "中译英",
+    "prompt": "“斜杠青年”是指选择从事多种职业的年轻人。",
+    "answer": "“Slash youth” refers to young people who choose to pursue multiple careers.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          7
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-08",
+    "number": 8,
+    "direction": "英译中",
+    "prompt": "Being a slasher can lead to an excessive workload, which can harm your relationships and health.",
+    "answer": "成为斜杠人士可能导致工作负担过重，进而损害你的人际关系和健康。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-09",
+    "number": 9,
+    "direction": "英译中",
+    "prompt": "After more than a year of working in this manner, my passion had diminished.",
+    "answer": "以这种方式工作了一年多之后，我的热情已经消退了。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-10",
+    "number": 10,
+    "direction": "英译中",
+    "prompt": "I found that the clients were willing to pay a premium for my more intricate creations.",
+    "answer": "我发现客户愿意为我更精巧复杂的作品支付溢价。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-trans-11",
+    "number": 11,
+    "direction": "英译中",
+    "prompt": "The business was a huge success, with people lining up to buy my cakes.",
+    "answer": "生意非常成功，人们排着队来买我的蛋糕。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          11
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-12",
+    "type": "single",
+    "stem": "The way this AI system processes information is ______ the human brain's neural network—both rely on connecting multiple nodes.",
+    "options": [
+      "similar with",
+      "similar as",
+      "akin to",
+      "akin"
+    ],
+    "answer": "akin to",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：be akin to 意为“与……相似”，符合后句 both rely on connecting multiple nodes 的类比；similar 应与 to 搭配，akin 后需接 to。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          12
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-13",
+    "type": "single",
+    "stem": "The manager was sitting alone in the meeting room, trying to reflect _____________ how to solve the problem.",
+    "options": [
+      "over",
+      "of",
+      "with",
+      "on"
+    ],
+    "answer": "on",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：reflect on 意为“认真思考”，与 how to solve the problem 搭配。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          13
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-14",
+    "type": "single",
+    "stem": "As a kindergarten teacher, she has adopted a(n) ____________ approach when talking to children of this age to reinforce their memory.",
+    "options": [
+      "respective",
+      "repetitive",
+      "representative",
+      "competitive"
+    ],
+    "answer": "repetitive",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：repetitive approach（重复性方法）与 reinforce their memory 呼应；respective 各自的，representative 代表性的，competitive 竞争性的。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          14
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-15",
+    "type": "single",
+    "stem": "Jane shows her capability to focus ____________ the most pressing needs when leading the innovation project.",
+    "options": [
+      "at",
+      "for",
+      "on",
+      "with"
+    ],
+    "answer": "on",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：focus on 为固定搭配，意为“集中于”。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          15
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-16",
+    "type": "single",
+    "stem": "Majoring in both computer science and philosophy, she is the ____________ person for the job.",
+    "options": [
+      "optional",
+      "original",
+      "ideal",
+      "optical"
+    ],
+    "answer": "ideal",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：ideal person for the job 意为“该职位最合适的人选”；optional 可选的，original 原始的，optical 光学的。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          16
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-17",
+    "type": "single",
+    "stem": "As a musician, he has written many songs, but people tend to remember the lyrics (歌词) while forgetting ____________ him.",
+    "options": [
+      "for",
+      "with",
+      "about",
+      "upon"
+    ],
+    "answer": "about",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：forget about 意为“不再想/忘记”，符合句意；forget with/upon 搭配不成立。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          17
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-18",
+    "type": "single",
+    "stem": "The company has evolved ____________ a technology-driven leader in the world market.",
+    "options": [
+      "into",
+      "from",
+      "for",
+      "away"
+    ],
+    "answer": "into",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：evolve into 意为“发展成为”。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-19",
+    "type": "single",
+    "stem": "The company has increased spending on advertising in an effort to ____________ falling sales.",
+    "options": [
+      "counteract",
+      "illustrate",
+      "demonstrate",
+      "interact"
+    ],
+    "answer": "counteract",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：counteract falling sales 意为“抵消销售下滑”；illustrate 说明，demonstrate 证明，interact 互动。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-20",
+    "type": "single",
+    "stem": "____________ a master's degree, the job requires three years' experience.",
+    "options": [
+      "In contrast to",
+      "In addition to",
+      "In spite of",
+      "In favour of"
+    ],
+    "answer": "In addition to",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：In addition to a master's degree 意为“除硕士学位外（还要求……）”；in contrast to 对比，in spite of 尽管，in favour of 支持。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-21",
+    "type": "single",
+    "stem": "He is keen on working for this food and beverage company because it ____________ its social responsibility.",
+    "options": [
+      "makes sense of",
+      "puts emphasis on",
+      "takes advantage of",
+      "keeps track of"
+    ],
+    "answer": "puts emphasis on",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：puts emphasis on its social responsibility 意为“强调其社会责任”；makes sense of 理解，takes advantage of 利用，keeps track of 跟踪。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-22",
+    "type": "single",
+    "stem": "He decided to ____________ scientific research, striving to make breakthroughs in medical science.",
+    "options": [
+      "give way to",
+      "take offence to",
+      "dedicate himself to",
+      "look forward to"
+    ],
+    "answer": "dedicate himself to",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：dedicate oneself to 意为“投身于”；give way to 让步，take offence to 见怪，look forward to 期待。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-23",
+    "type": "single",
+    "stem": "Mary's decision to work in a high-tech company means she would ____________ a good opportunity for a postdoc position at the prestigious university.",
+    "options": [
+      "miss out on",
+      "drop out of",
+      "cut down on",
+      "get hold of"
+    ],
+    "answer": "miss out on",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：miss out on a good opportunity 意为“错失良机”；drop out of 退出，cut down on 削减，get hold of 抓住。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-24",
+    "type": "single",
+    "stem": "The ____________ challenges in the industry require workers to improve their skills to stay competitive.",
+    "options": [
+      "outgoing",
+      "outgoing ",
+      "ongoing",
+      "undergoing"
+    ],
+    "answer": "ongoing",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：ongoing challenges 意为“持续存在的挑战”；A、B 在页面中均为 outgoing（B 尾部多一个 U+00A0 不换行空格，属页面数据异常），D undergoing 为分词，均不合语境。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          24
+        ]
+      }
+    ],
+    "page_note": "页面 B 选项原文为 outgoing 后跟 U+00A0（不换行空格），与 A 选项 outgoing 重复；按页面原样保留，未改动选项。"
+  },
+  {
+    "id": "quiz122139-choice-25",
+    "type": "single",
+    "stem": "Innovation could ____________ as the collaboration between colleagues reduces.",
+    "options": [
+      "knock down",
+      "drain away",
+      "break out",
+      "turn down"
+    ],
+    "answer": "drain away",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：drain away 意为“逐渐流失/消退”，与 as the collaboration between colleagues reduces 呼应；knock down 拆毁，break out 爆发，turn down 拒绝/调低。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-26",
+    "type": "single",
+    "stem": "In the first semester she worked at the university, she learned from her mentor how to avoid being ____________ with teaching and research.",
+    "options": [
+      "occupied",
+      "absorbed",
+      "overwhelmed",
+      "covered"
+    ],
+    "answer": "overwhelmed",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：be overwhelmed with 意为“被……压得喘不过气/不堪重负”，符合 avoid being ... with teaching and research 的语境。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-27",
+    "type": "single",
+    "stem": "He is truly considerate at work, as he is always mindful ____________ the needs of his colleagues.",
+    "options": [
+      "over",
+      "of",
+      "against",
+      "through"
+    ],
+    "answer": "of",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：be mindful of 为固定搭配，意为“留意/关心”。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          27
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-28",
+    "type": "single",
+    "stem": "Her ideal job is to work at the National Gallery, as she is passionate ____________ art.",
+    "options": [
+      "to",
+      "with",
+      "about",
+      "among"
+    ],
+    "answer": "about",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：be passionate about 意为“对……充满热情”。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-29",
+    "type": "single",
+    "stem": "According to the report, more and more young people get jobs in the south of the country, so youth _____________ is falling fastest.",
+    "options": [
+      "settlement",
+      "unemployment",
+      "employment",
+      "adjustment"
+    ],
+    "answer": "unemployment",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：年轻人就业增加，故 youth unemployment（青年失业率）下降最快；employment 与句意相反。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          29
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz122139-choice-30",
+    "type": "single",
+    "stem": "They are ____________ to connect with others in the industry, hoping to expand their network.",
+    "options": [
+      "reluctant",
+      "eager",
+      "anxious",
+      "indifferent"
+    ],
+    "answer": "eager",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：be eager to do 意为“渴望做某事”，与 hoping to expand their network 呼应；reluctant 不情愿，anxious 焦虑的，indifferent 漠不关心的。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:21:39",
+        "numbers": [
+          30
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-01",
+    "type": "single",
+    "stem": "Recognizing early ___________ of mental health issues can make treatment more effective.",
+    "options": [
+      "phenomena",
+      "situations",
+      "symptoms",
+      "sympathies"
+    ],
+    "answer": "symptoms",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：symptoms of mental health issues 意为“心理健康问题的症状”；phenomena 现象，situations 情况，sympathies 同情。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-02",
+    "type": "single",
+    "stem": "In the experiment, ____________ were monitored closely to evaluate the long-term impact of the medicine on their health.",
+    "options": [
+      "audiences",
+      "participants",
+      "visitors",
+      "merchants"
+    ],
+    "answer": "participants",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：实验中被密切监测的是 participants（参与者）；audiences 观众，visitors 访客，merchants 商人。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-03",
+    "type": "single",
+    "stem": "_________ about emotional triggers can help manage stress and improve mental well-being.",
+    "options": [
+      "Curiosity",
+      "Suffering",
+      "Suppressing",
+      "Intensity"
+    ],
+    "answer": "Curiosity",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：Curiosity about emotional triggers（对情绪触发因素的好奇/关注）可作主语且与 about 搭配；其余选项无法与 about 合理搭配。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-04",
+    "type": "single",
+    "stem": "The results of the ____________ experiment provided valuable insights into human mental behavior.",
+    "options": [
+      "short-lived",
+      "stressful",
+      "leisurely",
+      "psychological"
+    ],
+    "answer": "psychological",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：psychological experiment 意为“心理学实验”，与 human mental behavior 呼应。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-05",
+    "type": "single",
+    "stem": "Maintaining a(n)_________ position on debates about health topics can help facilitate productive and fair discussions and decision-making.",
+    "options": [
+      "collective",
+      "neutral",
+      "rural",
+      "spiritual"
+    ],
+    "answer": "neutral",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：neutral position 意为“中立立场”，有助于公平讨论和决策。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-06",
+    "type": "single",
+    "stem": "Children need early education on the importance of a healthy lifestyle so that bad habits do not develop and ________ in later life.",
+    "options": [
+      "insist",
+      "consist",
+      "persist",
+      "resist"
+    ],
+    "answer": "persist",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：persist in later life 意为“在以后的生活中持续存在”；insist 坚持，consist 组成，resist 抵抗。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-07",
+    "type": "single",
+    "stem": "How you _____ in life often depends on whether you maintain a healthy lifestyle with regular exercise and a balanced diet.",
+    "options": [
+      "fare",
+      "fee",
+      "fair",
+      "fear"
+    ],
+    "answer": "fare",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：fare 作动词意为“过/表现”，How you fare in life 意为“你在生活中过得如何”。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          7
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-08",
+    "type": "single",
+    "stem": "Constant stress and lack of rest began to ________ extreme tiredness, making her more likely to get sick.",
+    "options": [
+      "introduce",
+      "induct",
+      "deduce",
+      "induce"
+    ],
+    "answer": "induce",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：induce extreme tiredness 意为“引发极度疲劳”；introduce 介绍，induct 使入职，deduce 推断。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-09",
+    "type": "single",
+    "stem": "Regular exercise and a balanced diet ___________ improve your overall health.",
+    "options": [
+      "are bound to",
+      "is bound to",
+      "is committed to",
+      "are committed to"
+    ],
+    "answer": "are bound to",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：主语 Regular exercise and a balanced diet 为复数，be bound to do 意为“必定会”；D 项搭配应为 are committed to improving。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-10",
+    "type": "single",
+    "stem": "Learning to __________ past unpleasant experiences can greatly enhance mental health and foster emotional well-being.",
+    "options": [
+      "make peace with",
+      "make contact with",
+      "make trouble with",
+      "make away with"
+    ],
+    "answer": "make peace with",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：make peace with past unpleasant experiences 意为“与过去不愉快的经历和解”。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          10
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-11",
+    "type": "single",
+    "stem": "Taking a deep, calming breath can help reduce stress and improve focus in a matter of _________.",
+    "options": [
+      "hundreds",
+      "seconds",
+      "weeks",
+      "days"
+    ],
+    "answer": "seconds",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：in a matter of seconds 意为“在几秒钟之内”，与 taking a deep, calming breath 的语境一致。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          11
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-12",
+    "type": "single",
+    "stem": "Eating nutritious foods can serve a (an) _________ in keeping healthy and preventing a wide range of illnesses.",
+    "options": [
+      "aim",
+      "object",
+      "purpose",
+      "intention"
+    ],
+    "answer": "purpose",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：serve a purpose in doing sth 意为“在……方面发挥作用”；aim/object/intention 不与 serve a ... in 搭配。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          12
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-13",
+    "type": "single",
+    "stem": "Many health issues ________ poor lifestyles.",
+    "options": [
+      "suffer from",
+      "deviate from",
+      "detach from",
+      "stem from"
+    ],
+    "answer": "stem from",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：health issues stem from poor lifestyles 意为“健康问题源于不良生活方式”；suffer from 遭受，deviate/detach from 偏离/脱离。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          13
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-14",
+    "type": "single",
+    "stem": "____________ emotions and failing to speak them out can have negative effects on mental well-being in the long term.",
+    "options": [
+      "Inducing",
+      "Resolving",
+      "Preventing",
+      "Suppressing"
+    ],
+    "answer": "Suppressing",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：suppress emotions 意为“压抑情绪”，与 failing to speak them out 并列。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          14
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-15",
+    "type": "single",
+    "stem": "Some alternative medicine practices are being viewed in a positive ______ for their potential to improve medical treatments.",
+    "options": [
+      "spot",
+      "symptom",
+      "light",
+      "atmosphere"
+    ],
+    "answer": "light",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：view ... in a positive light 意为“从积极的角度看待”，为固定搭配。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          15
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-16",
+    "type": "single",
+    "stem": "She tends to ruminate ___ every little detail, which often leaves her feeling anxious and unsettled.",
+    "options": [
+      "in",
+      "on",
+      "of",
+      "with"
+    ],
+    "answer": "on",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：ruminate on/over 意为“反复思考/琢磨”，为固定搭配。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          16
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-17",
+    "type": "single",
+    "stem": "A demanding workload can _______ stress if not managed effectively, causing negative impacts on mental and physical health.",
+    "options": [
+      "deduce",
+      "park",
+      "induct",
+      "spark"
+    ],
+    "answer": "spark",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：spark stress 意为“引发压力”；deduce 推断，park 停放，induct 使入职。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          17
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-18",
+    "type": "single",
+    "stem": "By paying close attention to signs within ourselves and those around us, we can better _________ stressful situations and seek appropriate support when needed.",
+    "options": [
+      "bind",
+      "navigate",
+      "threat",
+      "pilot"
+    ],
+    "answer": "navigate",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：navigate stressful situations 意为“应对压力情境”。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          18
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-19",
+    "type": "single",
+    "stem": "Air pollution is a(n) __________ threat to health and is hard to notice, particularly in heavily populated urban areas.",
+    "options": [
+      "potential",
+      "neutral",
+      "upcoming",
+      "imaginable"
+    ],
+    "answer": "potential",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：potential threat 意为“潜在威胁”，与 hard to notice 呼应。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-choice-20",
+    "type": "single",
+    "stem": "San Jose’s officials are __________ to give poor kids access to the resources necessary for success in life.",
+    "options": [
+      "compelled",
+      "disinclined",
+      "resolved",
+      "constrained"
+    ],
+    "answer": "resolved",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：be resolved to do sth 意为“决心做某事”；compelled/constrained 强调被迫，disinclined 强调不情愿，均不如 resolved 符合官员主动提供资源的语境。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-21",
+    "number": 21,
+    "direction": "英译中",
+    "prompt": "People fare better when they accept their unpleasant emotions as appropriate and normal, rather than try to fight or suppress them.",
+    "answer": "当人们把不愉快的情绪视为恰当而正常的现象并加以接纳，而不是试图对抗或压抑它们时，他们会过得更好。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          21
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-22",
+    "number": 22,
+    "direction": "英译中",
+    "prompt": "It’s likely to increase both the intensity of our negative feelings and the amount of time we suffer from them.",
+    "answer": "这很可能会增加我们负面情绪的强度，并延长我们受这些情绪困扰的时间。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          22
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-23",
+    "number": 23,
+    "direction": "英译中",
+    "prompt": "When you avoid your emotions, you’re bound to experience longer-term negative mental and physical health.",
+    "answer": "当你回避自己的情绪时，你必定会遭受更长期的负面心理与身体健康影响。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-24",
+    "number": 24,
+    "direction": "英译中",
+    "prompt": "Negative emotions can even serve a purpose, helping us navigate various situations.",
+    "answer": "负面情绪甚至可以发挥作用，帮助我们应对各种情境。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          24
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-25",
+    "number": 25,
+    "direction": "英译中",
+    "prompt": "It’s important to note that accepting emotions is different from accepting the situations that cause bad emotions.",
+    "answer": "需要注意的是，接纳情绪不同于接受那些导致不良情绪的情境。",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-26",
+    "number": 26,
+    "direction": "中译英",
+    "prompt": "在中国，许多年轻人正在追求“新中式养生”的潮流。",
+    "answer": "In China, many young people are pursuing the trend of “new Chinese-style wellness”.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          26
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-27",
+    "number": 27,
+    "direction": "中译英",
+    "prompt": "“新中式养生”的概念强调将传统中医理论与现代生活方式相结合。",
+    "answer": "The concept of “new Chinese-style wellness” emphasizes combining traditional Chinese medicine theory with modern lifestyles.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          27
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-28",
+    "number": 28,
+    "direction": "中译英",
+    "prompt": "这种理念注重清淡饮食和精神调理。",
+    "answer": "This philosophy focuses on a light diet and mental regulation.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-29",
+    "number": 29,
+    "direction": "中译英",
+    "prompt": "此外，它还提倡太极这类有助于减轻抑郁症状的低强度运动。",
+    "answer": "In addition, it also advocates low-intensity exercises such as Tai Chi, which help alleviate symptoms of depression.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          29
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quiz121731-trans-30",
+    "number": 30,
+    "direction": "中译英",
+    "prompt": "健康的生活方式让中国年轻人在应对不快和压力时表现得更好。",
+    "answer": "A healthy lifestyle enables Chinese young people to perform better when dealing with unpleasantness and stress.",
+    "type": "translation",
+    "answer_source": "AI参考答案",
+    "explanation": "AI解析：参照原句含义及题目所给词语译写，等义表达可以接受。",
+    "sources": [
+      {
+        "homework": "课堂小测2026/12/14 12:17:31",
+        "numbers": [
+          30
+        ]
+      }
+    ]
   }
 ];

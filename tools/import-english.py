@@ -2,7 +2,7 @@
 """Import only the explicitly supplied homework files; fail on answer conflicts."""
 import json, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
-paths = [root/'英语原题整理/完型填空-合并原题.json', root/'英语原题整理/12月16日课后作业-原题.json', root/'英语翻译原题-待接入.json', root/'英语原题整理/期末作业-原题.json', root/'英语原题整理/Unit2期末练习-原题.json', root/'英语原题整理/12月14日课堂小测12时19分17秒-原题.json']
+paths = [root/'英语原题整理/完型填空-合并原题.json', root/'英语原题整理/12月16日课后作业-原题.json', root/'英语翻译原题-待接入.json', root/'英语原题整理/期末作业-原题.json', root/'英语原题整理/Unit2期末练习-原题.json', root/'英语原题整理/12月14日课堂小测12时19分17秒-原题.json', root/'英语原题整理/12月14日课堂小测12时21分39秒-原题.json', root/'英语原题整理/12月14日课堂小测12时17分31秒-原题.json']
 def norm(s): return re.sub(r'\s+', ' ', s.strip()).casefold()
 def key(q):
  t=q.get('type','translation')
@@ -15,7 +15,7 @@ for path in paths:
  for raw in data['items']:
   q=dict(raw); q.setdefault('type','translation');
   if q['type']=='translation' and 'prompt' not in q: q['prompt']=q['stem']
-  review = {'hw1216-choice-02':'题干语境不足，多个选项可能成立，需核验答案。', 'final-choice-01':'题干拆字需核验原页面。', 'final-choice-04':'选项拆字需核验原页面。', 'final-choice-05':'选项拆字需核验原页面。', 'final-choice-06':'选项拆字需核验原页面。', 'final-choice-08':'AI／Al 字形及选项与句意均需核验，参考答案依据不足。'}
+  review = {'hw1216-choice-02':'题干语境不足，多个选项可能成立，需核验答案。', 'final-choice-08':'页面原文为 Al-powered（疑为 AI-powered）；accomplishments 为 AI 参考、依据不足'}
   if q['id'] in review: q['review_reason']=review[q['id']]
   if q['type']=='single' and q['answer'] not in q['options']: raise ValueError('答案不在选项中: '+q['id'])
   q.setdefault('type','translation'); q.setdefault('answer_source','AI参考答案'); q.setdefault('explanation','AI解析：参照原意及题目要求，等义表达可以接受。')
