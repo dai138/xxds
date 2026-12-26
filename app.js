@@ -56,6 +56,7 @@ const COURSES = {
     bank: () => window.BANK_MY, essays: () => window.ESSAYS_MY,
     tip: '答错时立即显示正确答案和每个选项的解析；错题自动记入错题本，并按"错题 + 知识点"双重加权提高后续出现频率。📝 模拟考试：从单选题中随机抽 20 题、限时 30 分钟倒计时。✍️ 大题自评：19 道简答题 + 2 道材料分析题，附 AI 编写的要点式参考答案（原理阐述 + 结合材料 + 联系自身）。',
   },
+  en: { key: 'en', name: '英语', emoji: '📘', title: '英语 · 原题练习', sub: '按题型练习 · 原题与答案来源', chapters: [], bank: () => [], essays: () => [], tip: '' },
   c: {
     key: 'c', name: 'C语言', emoji: '💻',
     title: 'C语言 · 智能刷题系统', sub: '程序阅读 · 程序填空 · 程序改错',
@@ -71,7 +72,7 @@ function courseDefault() {
   return { q: {}, e: {}, t: {}, examHist: [], settings: { mode: 'adaptive', chapter: 0, count: 10 } };
 }
 function defaultState() {
-  return { v: 2, courses: { la: courseDefault(), db: courseDefault(), my: courseDefault(), c: courseDefault() }, ui: { cur: 'la' } };
+  return { v: 2, courses: { la: courseDefault(), db: courseDefault(), my: courseDefault(), c: courseDefault(), en: courseDefault() }, ui: { cur: 'la' } };
 }
 function normalizeCourse(s) {
   s.q = s.q || {}; s.e = s.e || {}; s.t = s.t || {};
@@ -131,7 +132,7 @@ function loadLocal() {
 let state = loadLocal();
 if (!localStorage.getItem(LS_KEY)) migrateLegacyLocal();
 function hasRecords(s) {
-  return Object.values(s.courses).some(c => Object.keys(c.q).length || Object.keys(c.e).length || c.examHist.length);
+  return Object.values(s.courses).some(c => Object.keys(c.q).length || Object.keys(c.e).length || c.examHist.length || Object.keys(c.english || {}).length);
 }
 function persistLocal() {
   localStorage.setItem(localKey(), JSON.stringify(user ? { pending: dirty, state } : state));
@@ -245,9 +246,9 @@ function show(page) {
   $('#page-' + page).classList.remove('hidden');
   $$('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'courses') renderCourses();
-  if (page === 'home') renderHome();
-  if (page === 'wrong') renderWrong();
-  if (page === 'stats') renderStats();
+  if (page === 'home') { if (state.ui.cur === 'en') renderEnglishHome(); else renderHome(); }
+  if (page === 'wrong') { if (state.ui.cur === 'en') renderEnglishWrong(); else renderWrong(); }
+  if (page === 'stats') { if (state.ui.cur === 'en') renderEnglishStats(); else renderStats(); }
 }
 
 // ---------------- 选课 ----------------
@@ -269,7 +270,7 @@ function updateHeader() {
 function renderCourses() {
   const c = curCourse();
   $('#courses-summary').innerHTML =
-    `四科题库 · 一套账号：登录后各科进度统一云端同步，换设备继续。当前课程：<b>${c.emoji} ${c.name}</b>`;
+    `五科题库 · 一套账号：登录后各科进度统一云端同步，换设备继续。当前课程：<b>${c.emoji} ${c.name}</b>`;
   let html = '';
   COURSE_ORDER.forEach(key => {
     const cc = COURSES[key];
@@ -283,7 +284,7 @@ function renderCourses() {
       <div class="course-emoji">${cc.emoji}</div>
       <div class="course-info">
         <div class="course-name">${cc.name}${cur ? '<span class="badge">当前课程</span>' : ''}</div>
-        <div class="course-desc">${key === 'c' ? '填空题 '+total+' 题 · 程序阅读、填空与改错' : `客观题 ${total} 题 · 大题 ${cc.essays().length} 项`}</div>
+        <div class="course-desc">${key === 'en' ? '选词填空、单选与翻译 · 原题持续整理中' : key === 'c' ? '填空题 '+total+' 题 · 程序阅读、填空与改错' : `客观题 ${total} 题 · 大题 ${cc.essays().length} 项`}</div>
         <div class="course-stat">已作答 <b>${done}</b> 题 · 错题 <b>${wCnt}</b> 题${cc.essays().length ? ` · 大题自评 <b>${eDone}</b> 项` : ''} · 模拟考试 <b>${s.examHist.length}</b> 次</div>
       </div>
       <div class="course-go">进入 →</div>
@@ -294,6 +295,7 @@ function renderCourses() {
 
 // ---------------- 首页 ----------------
 function renderHome() {
+  $('#standard-home').classList.remove('hidden'); $('#english-home').classList.add('hidden');
   $('#essay-mode').classList.toggle('hidden', !ESSAYS().length);
   $('#exam-type').textContent = curCourse().examType === 'blank' ? '填空题' : '单选题';
   const total = BANK().length;
@@ -981,6 +983,12 @@ function mergeCourse(base, add) {
       out[group][id] = mergeRecord(out[group][id], item);
     }
   }
+  if (base.english || add.english) {
+    out.english = out.english || {};
+    for (const [id, value] of Object.entries(add.english || {})) {
+      if (!out.english[id] || (value.at || 0) > (out.english[id].at || 0)) out.english[id] = value;
+    }
+  }
   const seen = new Set(out.examHist.map(h => h.ts));
   out.examHist = out.examHist.concat((add.examHist || []).filter(h => !seen.has(h.ts)))
     .sort((a, b) => a.ts - b.ts).slice(-30);
@@ -1020,9 +1028,10 @@ function refreshViews() {
   chapterOptions($('#chapter-select'), curState().settings.chapter);
   $('#count-select').value = curState().settings.count ?? 10;
   renderCourses();
-  renderHome();
-  if (!$('#page-wrong').classList.contains('hidden')) renderWrong();
-  if (!$('#page-stats').classList.contains('hidden')) renderStats();
+  if (state.ui.cur === 'en') renderEnglishHome(); else renderHome();
+  if (!$('#page-wrong').classList.contains('hidden')) { if (state.ui.cur === 'en') renderEnglishWrong(); else renderWrong(); }
+  if (!$('#page-stats').classList.contains('hidden')) { if (state.ui.cur === 'en') renderEnglishStats(); else renderStats(); }
+  if (state.ui.cur === 'en' && !$('#page-quiz').classList.contains('hidden') && EN.session()) EN.render();
 }
 
 // 同一账号的请求串行执行。切换账号后，旧请求不能再修改新账号的状态或界面。
