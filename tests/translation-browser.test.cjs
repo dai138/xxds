@@ -9,9 +9,10 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8876/';
 const evidence = process.env.TRANSLATION_EVIDENCE;
 const live = process.env.TRANSLATION_LIVE_SYNC === '1';
 const id = 'final-translation-27';
+const synthetic = 'This program aims to offer a stage for graduates major in fashion design showcase their own work.';
 const original = process.env.TRANSLATION_ORIGINAL_FILE
   ? readFileSync(process.env.TRANSLATION_ORIGINAL_FILE, 'utf8').trim()
-  : 'This program aims to offer a stage for graduates major in fashion design showcase their own work.';
+  : synthetic;
 const rewrite = 'The event gives fashion design graduates from universities across China a space in which to display their creations.';
 
 const attempt = (page, qid) => page.evaluate(q => {
@@ -163,13 +164,13 @@ async function verifySync(browser) {
   }
 
   await choose(a);
-  await a.locator('.en-text').fill(original);
+  await a.locator('.en-text').fill(synthetic);
   await a.locator('#en-submit').click();
   await sync(a);
   assert.equal(await points(a), '5 / 10');
-  assert.equal(await a.locator('.en-text').inputValue(), original);
+  assert.equal(await a.locator('.en-text').inputValue(), synthetic);
   assert(writes.length > 0);
-  assert(!writes.some(body => JSON.stringify(body).includes(original) || JSON.stringify(body).includes('graduates major')));
+  assert(!writes.some(body => JSON.stringify(body).includes(synthetic) || JSON.stringify(body).includes('graduates major')));
   assert.equal(writes.at(-1).state.courses.en.english.session.value.results[id].score.total, 5);
 
   if (live) await submitAuth(b, username, password, false);
