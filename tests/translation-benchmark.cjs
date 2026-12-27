@@ -6,7 +6,7 @@ const { createHash } = require('node:crypto');
 
 const repo = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const split = process.argv[3] || 'development';
-assert(['development', 'validation', 'release'].includes(split));
+assert(['development', 'validation', 'release', 'final'].includes(split));
 global.window = global;
 for (const file of ['bank-en', 'english-structured-rules', 'english-structured-21-30', 'english-structured-31-40', 'english-rules', 'english-translation-profiles', 'english-translation-score']) {
   const resolved = path.join(repo, file + '.js');
@@ -33,9 +33,9 @@ for (const id of questions.keys()) {
   assert.equal(examples.filter(row => row.split === 'validation').length, 2, id);
   assert.equal(new Set(examples.map(row => row.answer)).size, 10, id);
 }
-const examples = split === 'release' ? readLocked('translation-sol-release-validation')
-  : rows.filter(row => row.split === split);
-if (split === 'release') {
+const extraSets = {release:'translation-sol-release-validation', final:'translation-sol-final-validation'};
+const examples = extraSets[split] ? readLocked(extraSets[split]) : rows.filter(row => row.split === split);
+if (extraSets[split]) {
   assert.equal(examples.length, 80);
   assert.equal(new Set(examples.map(row => row.sample)).size, 80);
   for (const id of questions.keys()) {

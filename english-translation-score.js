@@ -9,7 +9,11 @@ const fragmentIssue = '译文尚未组成完整的句子，请补全主语、谓
 
 function normalize(value) {
   return String(value ?? '').normalize('NFKC').toLowerCase()
-    .replace(/[’‘]/g, "'").replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    .replace(/[’‘]/g, "'")
+    .replace(/\b(i)'m\b/g, '$1 am').replace(/\b(you|we|they)'re\b/g, '$1 are')
+    .replace(/\b(it|that|there)'s\b/g, '$1 is').replace(/\b(i|you|we|they)'ve\b/g, '$1 have')
+    .replace(/\b(do|does|did|is|are|was|were|would|could|should)n't\b/g, '$1 not')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
 const englishAgreement = [
@@ -34,8 +38,10 @@ const englishAgreement = [
     '“clothes”“outfits”和“garments”是复数，谓语应与复数主语一致。'],
   [/\b(?:having multiple careers|working in several occupations|working in multiple careers) have\b/, () =>
     '动名词短语作主语时，谓语用单数“has”。'],
+  [/\bstudents makes\b/, () => '复数主语“students”后应用“make”。'],
+  [/\bthey models\b/, () => '“they”后应用“model”。'],
   [/\bi likes\b/, () => '主语“I”后用“like”。'],
-  [/\bit (promote|advocate|recommend|aim)\b/, match => '第三人称单数“it”后应使用“' + match[1] + 's”。'],
+  [/\bit (?:also )?(promote|advocate|recommend|aim|provide|suggest)\b/, match => '第三人称单数“it”后应使用“' + match[1] + 's”。'],
   [/\btai chi which help to\b/, () => '这里的“which”指太极，后用“helps”。'],
 ];
 
@@ -111,7 +117,7 @@ function structureIssue(q, text) {
     [/\bme (?:very |particularly )?fond\b/, '完整句可用“I am … fond of …”。'],
   ];
   const chinese = [
-    [/必须提高进入艺术|重要意义在.{0,4}无限|用作防止.{0,10}对于治疗的|豆腐也$|一个可替代$|成就一个人是它|将?会很枯燥无聊世界|能别人对你吸引|你可能正那个人|你的健康关系|我热情变少掉|花更加为了|我的蛋糕排队|人们得更好|我们的痛苦会$|身心健康的负面长期|帮应付各种局面我们|不同接受情况引起/,
+    [/必须提高进入艺术|重要意义在.{0,4}无限|用作防止.{0,10}对于治疗的|豆腐也$|一个可替代$|成就一个人是它|个性.{0,18}有自己.{0,6}非常的|将?会很枯燥无聊世界|能别人对你吸引|你可能正那个人|你的健康关系|吸引你被他人|吸引能别人|我热情变少掉|花更加为了|我的蛋糕排队|人们得更好|我们的痛苦会$|身心健康的负面长期|帮应付各种局面我们|不同接受情况引起/,
       '这几个成分的排列或衔接使句意不完整，可按推荐译法调整语序。'],
   ];
   return findCorrection((q.direction === '中译英' ? english : chinese)
@@ -128,7 +134,8 @@ function englishClause(text, profile) {
         /^(?:like[sd]?|need\w*|plan\w*|want\w*|play\w*|walk\w*|order\w*|pick\w*|saw|went|got|found)\b/.test(predicate));
   }
   const general = /^\s*(?:the|a|an|this|these|those|he|she|it|we|they|i|you|most|some|many|my|your|our|people|[a-z]+) (?:[a-z]+ ){0,6}(?:aims?|arrive[sd]?|close[sd]?|live[sd]?|happen[sd]?|play[sd]?|arriv\w*|open\w*|walk\w*|pick\w*|need\w*|order\w*|broke|took|grow[sn]?|plan[sn]?|work[sn]?|appreciat\w*|stand[sn]?|comes?|take[sn]?)\b/;
-  return finite.test(text) || profile.clause.test(text) || general.test(text);
+  const finiteVerb = /\b(?:enjoys?|prefers?|likes?|loves?|supports?|rejects?|embraces?|encourages?|adopts?|opposes?|keeps?|helps?|makes?|gives?|regards?|offers?|provides?|takes?|hosts?|continues?|stresses|indicates|suggests|signals|believes|represents|attracts|regulates|calls for|leads to|range[sd]? from|comes? with|puts? emphasis on|boasts?)\b/;
+  return finite.test(text) || profile.clause.test(text) || general.test(text) || finiteVerb.test(text);
 }
 
 function assessGrammar(q, answer, text, profile, observation) {
@@ -196,11 +203,12 @@ function score(q, answer) {
   const conflict = reversed || previousReversal;
   const corroborated = !conflict && legacy.structured?.meaning === 5 && hasCore.length > 0;
   const partial = profile.partial?.test(text);
-  const isRelevant = matchedCore > 0 || Boolean(conflict) || partial ||
+  const domain = profile.domain?.test(text);
+  const isRelevant = matchedCore > 0 || Boolean(conflict) || partial || domain ||
     (hasDetail.length && legacy.matched?.length > 0 && linked);
   if (!isRelevant) return {total:0, grammar:grammar.value, meaning:0, issues:[unrelatedIssue]};
 
-  let meaning = corroborated ? 5 : half(Math.max(partial ? 1.5 : 0, matchedCore) + matchedDetail + (linked ? 1 : 0));
+  let meaning = corroborated ? 5 : half(Math.max(partial ? 1.5 : domain ? 1 : 0, matchedCore) + matchedDetail + (linked ? 1 : 0));
   const issues = [...grammar.issues];
   if (conflict) {
     const limit = typeof profile.conflictLimit === 'function' ? profile.conflictLimit(text) : profile.conflictLimit;
