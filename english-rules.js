@@ -126,6 +126,7 @@ function score(q, answer) {
  let meaning=(exact || result.structured?.meaning===5)?5:Math.round(5*ratio);
  let grammar=ratio===0&&!exact&&result.structured?.meaning!==5?0:5;
  const issues=[];
+ if(grammar===0) issues.push('未识别出与原文对应的有效译文，请结合原文重新翻译。');
  const corrections=[
   [/\b(he|she|it) are\b/, m=>`“${m[0]}”主谓不一致，可改为“${m[1]} is”。`],
   [/\b(he|she|it) have\b/, m=>`“${m[0]}”主谓不一致，可改为“${m[1]} has”。`],
