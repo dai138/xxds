@@ -72,5 +72,30 @@ function evaluate(q, answer) {
  const structured=root.EnglishStructuredRules?.check(q,text,matched,review)||null;
  return {matched,review,warnings,grammar,total:list.length,structured};
 }
-root.EnglishTranslationRules={version:'2.0',evaluate,rules};
+// Automatic estimates use the same local cues. Missing cues lower the estimate but
+// are not asserted as errors: equivalent wording may not be recognized.
+function score(q, answer) {
+ const result=evaluate(q,answer), text=norm(answer);
+ if(result.empty) return null;
+ if(result.copied) return {total:0,grammar:0,meaning:0,issues:['输入与原文相同；请将句子翻译成目标语言。']};
+ if(result.unavailable) return null;
+ const exact=text===norm(q.answer);
+ const ratio=result.matched.length/result.total;
+ let meaning=(exact || result.structured?.meaning===5)?5:Math.round(5*ratio);
+ let grammar=ratio===0&&!exact?0:5;
+ const issues=[];
+ const corrections=[
+  [/\b(he|she|it) are\b/, m=>`“${m[0]}”主谓不一致，可改为“${m[1]} is”。`],
+  [/\b(he|she|it) have\b/, m=>`“${m[0]}”主谓不一致，可改为“${m[1]} has”。`],
+  [/\b(he|she|it) do\b/, m=>`“${m[0]}”主谓不一致，可改为“${m[1]} does”。`],
+  [/\bis hold\b/, ()=> '“is hold”被动语态形式有误，应改为“is held”。'],
+  [/\b(?:begins|starts) in 2013\b/, m=>`“${m[0]}”描述 2013 年发生的事，应使用过去时。`]
+ ];
+ if(q.direction==='中译英') for(const [re,format] of corrections) {const m=text.match(re); if(m) issues.push(format(m));}
+ if(!exact && (issues.length || result.structured?.grammarBad)) grammar=Math.min(grammar,4);
+ if(!exact && result.structured?.bad) meaning=Math.min(meaning,4);
+ if(q.id==='final-translation-26') {const year=text.match(/\b(?:19|20)\d{2}\b/); if(year && year[0]!=='2013') issues.push(`“${year[0]}”与原文年份不符，应改为“2013”。`);}
+ return {total:grammar+meaning,grammar,meaning,issues};
+}
+root.EnglishTranslationRules={version:'3.0',evaluate,score,rules};
 })(typeof window==='undefined'?globalThis:window);

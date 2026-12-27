@@ -10,7 +10,7 @@ const SPECIAL = {
   },
   recordCount(r) { return Math.max(0, Number(r?.r) || 0) + Math.max(0, Number(r?.w) || 0); },
   types() {
-    if (state.ui.cur === 'en') return [['single','单选题'],['banked_cloze','选词填空（按篇）'],['translation','翻译自评']];
+    if (state.ui.cur === 'en') return [['single','单选题'],['banked_cloze','选词填空（按篇）'],['translation','翻译']];
     const result = [...new Set(BANK().map(q => q.type))].map(type => [type, ({single:'单选题',multi:'多选题',judge:'判断题',blank:'填空题'})[type] || type]);
     if (ESSAYS().length) result.push(['essay', state.ui.cur === 'c' ? '程序设计自评' : '大题自评']);
     return result;
