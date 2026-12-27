@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+global.window={};require('../bank-en.js');require('../english-structured-rules.js');require('../english-rules.js');
+const qs=window.ENGLISH_BANK.filter(q=>q.type==='translation');
+const cases=[
+['final-translation-21','人们往往由于自己的穿着选择而遭到取笑。','人们常因为自己的时尚选择而受到赞扬。','人们因为自己的时尚选择导致受到嘲笑。'],
+['final-translation-22','个性非常重要，因为它让人成为独特的自己。','个性并不重要，它不会造就每个人独特的自我。','个性十分重要，因为它使每个人独特的自我。'],
+['final-translation-23','假如只有一种时尚风格，世界会很枯燥。','如果只有三种时尚风格，世界将十分沉闷。','如果只有一种时尚风格，那么就会使世界将十分沉闷。'],
+['final-translation-24','借助衣服展现性格也可以吸引别人。','通过服装展现个性不能吸引他人。','通过服装展现个性，使能够吸引他人。'],
+['final-translation-25','不管你觉得它多么可笑，你或许能够驾驭它。','无论你认为它看起来多么荒唐，你永远不能驾驭它。','无论你认为它看起来多么荒唐，但是你也许能驾驭它。'],
+['final-translation-26','China International College Students Fashion Week started in 2013 and takes place in Beijing annually.','China International College Students Fashion Week began in 2014 and is held in Beijing every year.','China International College Students Fashion Week begins in 2013 and is held in Beijing every year.'],
+['final-translation-27','It is designed to offer a platform for fashion design graduates from Chinese universities to display their work.','It aims to provide a platform for fashion design graduates from foreign universities to showcase their creations.','It aim to provide a platform for fashion design graduates from universities across China to showcase their creations.'],
+['final-translation-28','Through this activity, more and more students have achieved success in the fashion industry.','Through this event, fewer and fewer students have made remarkable achievements in the fashion industry.','Through this event, more and more students has made remarkable achievements in the fashion industry.'],
+['final-translation-29','The garments they display on the catwalk are of various styles.','The clothes they present on the runway all have the same style.','The clothes they present on the runway comes in a variety of styles.'],
+['final-translation-30','They are dedicated to helping people worldwide admire the beauty of China and enhancing the global impact of Chinese fashion.','They are committed to helping people around the world appreciate the beauty of China and reducing the global influence of Chinese fashion.','They are committed to help people around the world appreciate the beauty of China and increasing the global influence of Chinese fashion.']
+];
+assert.deepEqual(qs.slice(10,20).map(q=>q.id),cases.map(c=>c[0]));
+for(const [id,variant,wrong,broken] of cases){const q=qs.find(q=>q.id===id), ref=window.EnglishTranslationRules.evaluate(q,q.answer).structured, para=window.EnglishTranslationRules.evaluate(q,variant).structured, bad=window.EnglishTranslationRules.evaluate(q,wrong).structured, syntax=window.EnglishTranslationRules.evaluate(q,broken).structured;console.log(id,JSON.stringify({ref,para,bad,syntax}));assert.deepEqual([ref.meaning,ref.grammar],[5,5],id+' ref');assert.deepEqual([para.meaning,para.grammar],[5,5],id+' paraphrase');assert.equal(bad.bad,true,id+' contradiction');assert.notEqual(bad.meaning,5,id+' contradiction score');assert.equal(syntax.grammarBad,true,id+' grammar');assert.notEqual(syntax.grammar,5,id+' grammar score');const partial=window.EnglishTranslationRules.evaluate(q,q.direction==='中译英'?'people':'人们').structured;assert.equal(partial.meaning,null,id+' incomplete meaning');assert.equal(partial.grammar,null,id+' incomplete grammar');}

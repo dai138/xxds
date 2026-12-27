@@ -59,17 +59,17 @@ const COURSES = {
   en: { key: 'en', name: '英语', emoji: '📘', title: '英语 · 原题练习', sub: '按题型练习 · 原题与答案来源', chapters: [], bank: () => [], essays: () => [], tip: '' },
   c: {
     key: 'c', name: 'C语言', emoji: '💻',
-    title: 'C语言 · 智能刷题系统', sub: '程序阅读 · 程序填空 · 程序改错',
-    chapters: ['前4章', '循环结构', '数组', '函数'],
-    bank: () => window.BANK_C, essays: () => [], examType: 'blank',
-    tip: '按顺序逐空填写，改错题按题意输入改正后的整行代码。区分大小写，使用英文标点。答案按常见写法匹配，部分等价写法可能未收录。多空全对才算答对该题。',
+    title: 'C语言 · 智能刷题系统', sub: '程序阅读 · 程序填空 · 程序设计',
+    chapters: ['前4章', '循环结构', '数组', '函数', '程序设计'],
+    bank: () => window.BANK_C, essays: () => window.ESSAYS_C || [], examType: 'blank',
+    tip: '填空题按顺序逐空填写，改错题按题意输入改正后的整行代码；区分大小写，使用英文标点，多空全对才算答对。⌨️ 程序设计大题：按题选练或逐题练习，先看原题写代码，草稿自动保存并可查看 AI 参考解答后自评。',
   },
 };
 const COURSE_ORDER = Object.keys(COURSES);
 const LS_KEY = 'quizhub_state_v2';
 
 function courseDefault() {
-  return { q: {}, e: {}, t: {}, examHist: [], settings: { mode: 'adaptive', chapter: 0, count: 10 } };
+  return { q: {}, e: {}, t: {}, examHist: [], settings: { mode: 'adaptive', chapter: 0, count: 10 }, cprog: {}, cprogSession: null };
 }
 function defaultState() {
   return { v: 2, courses: { la: courseDefault(), db: courseDefault(), my: courseDefault(), c: courseDefault(), en: courseDefault() }, ui: { cur: 'la' } };
@@ -78,6 +78,8 @@ function normalizeCourse(s) {
   s.q = s.q || {}; s.e = s.e || {}; s.t = s.t || {};
   s.examHist = s.examHist || [];
   s.settings = s.settings || { mode: 'adaptive', chapter: 0, count: 10 };
+  s.cprog = (s.cprog && typeof s.cprog === 'object' && !Array.isArray(s.cprog)) ? s.cprog : {};
+  s.cprogSession = (s.cprogSession && typeof s.cprogSession === 'object' && !Array.isArray(s.cprogSession)) ? s.cprogSession : null;
   return s;
 }
 function normalizeState(s) {
@@ -132,7 +134,8 @@ function loadLocal() {
 let state = loadLocal();
 if (!localStorage.getItem(LS_KEY)) migrateLegacyLocal();
 function hasRecords(s) {
-  return Object.values(s.courses).some(c => Object.keys(c.q).length || Object.keys(c.e).length || c.examHist.length || Object.keys(c.english || {}).length);
+  return Object.values(s.courses).some(c => Object.keys(c.q).length || Object.keys(c.e).length || c.examHist.length || Object.keys(c.english || {}).length ||
+    Object.values(c.cprog || {}).some(d => d && typeof d.text === 'string' && d.text.trim()));
 }
 function persistLocal() {
   localStorage.setItem(localKey(), JSON.stringify(user ? { pending: dirty, state } : state));
@@ -242,6 +245,7 @@ function show(page) {
     if (!confirm('模拟考试正在进行中，离开将终止本次考试（不计成绩），确定离开？')) return;
     exam.abort();
   }
+  if (page !== 'quiz' && window.CPROG) window.CPROG.leave();
   $$('.page').forEach(p => p.classList.add('hidden'));
   $('#page-' + page).classList.remove('hidden');
   $$('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
@@ -284,8 +288,8 @@ function renderCourses() {
       <div class="course-emoji">${cc.emoji}</div>
       <div class="course-info">
         <div class="course-name">${cc.name}${cur ? '<span class="badge">当前课程</span>' : ''}</div>
-        <div class="course-desc">${key === 'en' ? '选词填空、单选与翻译 · 原题持续整理中' : key === 'c' ? '填空题 '+total+' 题 · 程序阅读、填空与改错' : `客观题 ${total} 题 · 大题 ${cc.essays().length} 项`}</div>
-        <div class="course-stat">已作答 <b>${done}</b> 题 · 错题 <b>${wCnt}</b> 题${cc.essays().length ? ` · 大题自评 <b>${eDone}</b> 项` : ''} · 模拟考试 <b>${s.examHist.length}</b> 次</div>
+        <div class="course-desc">${key === 'en' ? '选词填空、单选与翻译 · 原题持续整理中' : key === 'c' ? '填空题 '+total+' 题 · 程序设计大题 '+cc.essays().length+' 题' : `客观题 ${total} 题 · 大题 ${cc.essays().length} 项`}</div>
+        <div class="course-stat">已作答 <b>${done}</b> 题 · 错题 <b>${wCnt}</b> 题${cc.essays().length ? ` · ${key === 'c' ? '程序设计自评' : '大题自评'} <b>${eDone}</b> 项` : ''} · 模拟考试 <b>${s.examHist.length}</b> 次</div>
       </div>
       <div class="course-go">进入 →</div>
     </div>`;
@@ -296,13 +300,20 @@ function renderCourses() {
 // ---------------- 首页 ----------------
 function renderHome() {
   $('#standard-home').classList.remove('hidden'); $('#english-home').classList.add('hidden');
-  $('#essay-mode').classList.toggle('hidden', !ESSAYS().length);
+  const isC = curCourse().key === 'c';
+  $('#essay-mode').classList.toggle('hidden', isC || !ESSAYS().length);
   $('#exam-type').textContent = curCourse().examType === 'blank' ? '填空题' : '单选题';
   const total = BANK().length;
   const done = Object.values(curState().q).filter(s => (s.r || s.w)).length;
   const wCnt = [...Object.values(curState().q), ...Object.values(curState().e)].filter(wrongCount).length;
+  const essayLabel = isC ? '程序设计大题' : '大题';
   $('#home-summary').innerHTML =
-    `${curCourse().key === 'c' ? '填空题' : '客观题'}共 <b>${total}</b> 题 · 已作答 <b>${done}</b> 题 · 错题本 <b>${wCnt}</b> 题${ESSAYS().length ? ` · 大题 <b>${ESSAYS().length}</b> 项` : ''} · 模拟考试 <b>${curState().examHist.length}</b> 次`;
+    `${isC ? '填空题' : '客观题'}共 <b>${total}</b> 题 · 已作答 <b>${done}</b> 题 · 错题本 <b>${wCnt}</b> 题${ESSAYS().length ? ` · ${essayLabel} <b>${ESSAYS().length}</b> 项` : ''} · 模拟考试 <b>${curState().examHist.length}</b> 次`;
+  const cprogHome = $('#cprog-home');
+  if (cprogHome) {
+    if (isC && window.CPROG) { cprogHome.classList.remove('hidden'); window.CPROG.renderHome(); }
+    else { cprogHome.classList.add('hidden'); cprogHome.innerHTML = ''; }
+  }
   $('#home-tip').innerHTML = `💡 <b>使用说明</b>：${curCourse().tip} ☁️ <b>账号同步</b>：右上角登录/注册后，进度自动同步到云端，换设备登录同一账号即可继续；「选课」可切换其他科目，各科进度独立。未登录时进度只存在本机浏览器。`;
 }
 function startQuiz(mode) {
@@ -436,6 +447,7 @@ const quiz = {
 
   onKey(e) {
     if (e.isComposing || $('#page-quiz').classList.contains('hidden') || !$('#auth-modal').classList.contains('hidden')) return;
+    if ((e.target && e.target.tagName === 'TEXTAREA') || $('#cprog-view')) return;
     const fb = $('#feedback');
     const answered = fb && fb.classList.contains('done');
     if (e.key === 'Enter') {
@@ -784,6 +796,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
 // ---------------- 错题本 ----------------
 function renderWrong() {
   const cs = curState();
+  const isC = curCourse().key === 'c';
   const wrongQ = BANK().filter(q => wrongCount(cs.q[q.id]))
     .sort((a, b) => wrongCount(cs.q[b.id]) - wrongCount(cs.q[a.id]));
   const wrongE = ESSAYS().filter(x => wrongCount(cs.e[x.id]))
@@ -795,7 +808,7 @@ function renderWrong() {
   }
   let html = '';
   if (wrongQ.length) {
-    html += `<h3>客观题错题（${wrongQ.length}）</h3>`;
+    html += `<h3>${isC ? '填空题错题' : '客观题错题'}（${wrongQ.length}）</h3>`;
     wrongQ.forEach(q => {
       const s = cs.q[q.id];
       html += `<div class="wrong-item">
@@ -805,19 +818,27 @@ function renderWrong() {
     });
   }
   if (wrongE.length) {
-    html += `<h3>大题错题（${wrongE.length}）</h3>`;
+    html += `<h3>${isC ? '程序设计错题' : '大题错题'}（${wrongE.length}）</h3>`;
     wrongE.forEach(x => {
       const s = cs.e[x.id];
       html += `<div class="wrong-item">
         <div class="wrong-head"><span class="chip">${CHAPTERS()[x.ch - 1]}</span><span class="chip chip-topic">${esc(x.topic)}</span><span class="wrong-cnt">错 ${wrongCount(s)} 次</span></div>
-        <div class="wrong-stem">${esc(x.title)}</div>
+        <div class="wrong-stem${isC ? ' cprog-wrong-title' : ''}">${esc(x.title)}</div>
+        ${isC ? `<div class="cprog-wrong-actions"><button type="button" class="btn btn-sm" onclick="CPROG.startOne('${x.id}')">复练这题</button></div>` : ''}
       </div>`;
     });
   }
-  html += `<div class="finish-btns">
-    <button class="btn btn-primary" onclick="quiz.init('wrong',0,0);show('quiz')">开始错题强化</button>
-    <button class="btn btn-bad" id="btn-clear-wrong">清空错题记录</button>
-  </div>`;
+  let btns;
+  if (isC) {
+    btns = '';
+    if (wrongE.length) btns += `<button class="btn btn-primary" id="cprog-wrong-start" onclick="CPROG.startWrong()">程序设计错题复练（${wrongE.length} 题）</button>`;
+    if (wrongQ.length) btns += `<button class="btn${wrongE.length ? '' : ' btn-primary'}" onclick="quiz.init('wrong',0,0);show('quiz')">填空题错题强化</button>`;
+    btns += `<button class="btn btn-bad" id="btn-clear-wrong">清空错题记录</button>`;
+  } else {
+    btns = `<button class="btn btn-primary" onclick="quiz.init('wrong',0,0);show('quiz')">开始错题强化</button>
+    <button class="btn btn-bad" id="btn-clear-wrong">清空错题记录</button>`;
+  }
+  html += `<div class="finish-btns">${btns}</div>`;
   el.innerHTML = html;
   $('#btn-clear-wrong').addEventListener('click', () => {
     if (!confirm('确定清空所有错题记录？（不影响已答对/错的历史统计）')) return;
@@ -989,6 +1010,16 @@ function mergeCourse(base, add) {
       if (!out.english[id] || (value.at || 0) > (out.english[id].at || 0)) out.english[id] = value;
     }
   }
+  if (base.cprog || add.cprog) {
+    out.cprog = out.cprog || {};
+    for (const [id, value] of Object.entries(add.cprog || {})) {
+      if (!value || typeof value !== 'object') continue;
+      if (!out.cprog[id] || (value.at || 0) > (out.cprog[id].at || 0)) out.cprog[id] = JSON.parse(JSON.stringify(value));
+    }
+  }
+  if (add.cprogSession && (!out.cprogSession || (add.cprogSession.at || 0) > (out.cprogSession.at || 0))) {
+    out.cprogSession = JSON.parse(JSON.stringify(add.cprogSession));
+  }
   const seen = new Set(out.examHist.map(h => h.ts));
   out.examHist = out.examHist.concat((add.examHist || []).filter(h => !seen.has(h.ts)))
     .sort((a, b) => a.ts - b.ts).slice(-30);
@@ -1126,6 +1157,7 @@ function renderAccount() {
 
 function changeAccount(next, transferGuest = false) {
   if (next?.id === user?.id) return;
+  if (window.CPROG) window.CPROG.resetEditing();
   clearTimeout(syncTimer);
   accountVersion++;
   syncing = null;

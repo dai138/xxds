@@ -207,6 +207,21 @@ const EN = {
     html+=`<div class="fb-note">📌 答案来源：${esc(this.sourceText(q))}；正确答案按题内标注的来源判定，未经老师核验。</div>`;
     return html;
   },
+  translationHint(q, text) {
+    const engine=window.EnglishTranslationRules;
+    if(!engine) return '<div class="en-rule-note">本地辅助评分暂不可用，请对照原文和参考译文自行判断。</div>';
+    const result=engine.evaluate(q,text);
+    if(result.empty) return '<div class="en-rule-note">请先输入译文，再查看信息点提示。</div>';
+    if(result.copied) return '<div class="en-rule-note">输入内容与原文相同，请尝试翻译后再自评。</div>';
+    if(result.unavailable) return '<div class="en-rule-note">本题暂无本地规则，请自行对照原文与参考译文。</div>';
+    const items=xs=>xs.length?xs.map(x=>esc(x)).join('；'):'无';
+    const draft=this.session()?.draft || {};
+    const structured=result.structured;
+    const suggestion=(value,hint)=>`<div class="en-rule-note">${value === null || value === undefined ? '建议分：待确认' : `建议分：${value} / 5`} · ${esc(hint || '此题暂缺可靠规则，请自行判断。')}</div>`;
+    const pick=(key,label)=>`<label>${label}自评分 <select data-en-self-score="${key}"><option value="">待确认</option>${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${String(draft[key] ?? '')===String(n)?'selected':''}>${n}</option>`).join('')}</select> / 5</label>`;
+    const complete=draft.grammarScore !== undefined && draft.grammarScore !== '' && draft.meaningScore !== undefined && draft.meaningScore !== '';
+    return `<div class="en-rule-title">语法（5 分）</div><div class="en-rule-note">${q.direction==='中译英'?'检查时态、主谓一致、语态和句子结构；等义句式可接受。':'检查中文语序、搭配和表达是否通顺；自然改写可接受。'}本地规则不能完整判断语法。</div>${suggestion(structured?.grammar, structured?.grammarHint)}${structured?.grammarBad?'<div class="en-rule-warning">句式可能存在语法错误，请核对。</div>':''}${result.grammar.map(w=>`<div class="en-rule-warning">${esc(w)}</div>`).join('')}${pick('grammarScore','语法')}<div class="en-rule-title">语义（5 分）</div><div class="en-rule-note">请对照原文核对事实关系、时间、数量和否定，未匹配不代表遗漏或错误。</div>${suggestion(structured?.meaning, structured?.meaningHint)}${structured?.bad?'<div class="en-rule-warning">发现可能与原文矛盾的表达，请核对。</div>':''}<div><b>可参考的词语线索：</b>${items(result.matched)}</div><div><b>建议自行核对的信息点：</b>${items(result.review)}</div>${result.warnings.map(w=>`<div class="en-rule-warning">${esc(w)}</div>`).join('')}${pick('meaningScore','语义')}<div class="en-rule-note">${complete?`自评合计 ${Number(draft.grammarScore)+Number(draft.meaningScore)} / 10`:'合计待确认：请自行填写两个分项。'} 分项分数仅供参考，不计入正确率或错题；请结合参考译文决定是否掌握。</div>`;
+  },
   render() {
     const s=this.session(); if(!s) return;
     const q=this.bank().find(x=>x.id===s.ids[s.index]);
@@ -277,6 +292,7 @@ const EN = {
       const res=s.results?.[q.id];
       const showRef=s.revealed || (s.submitted && res && res.type==='translation' && !res.skipped);
       if(showRef) {
+        html+=`<div id="en-rule-feedback" class="en-rule-feedback" aria-live="polite">${this.translationHint(q,s.draft?.text||'')}</div>`;
         html+=`<div class="essay-ans"><pre>参考译文（${esc(q.answer_source || '来源未标注')}）：${esc(q.answer)}\n${esc(q.explanation || '')}\n请结合原意、题目给定词语和关键语法自评，等义译法可接受。</pre></div>`;
       }
       if(!s.submitted && !s.revealed) {
@@ -311,7 +327,9 @@ const EN = {
       if(el.value && vals.includes(el.value)) { alert('每个词在本篇中最多使用一次。'); el.value=cur.draft[el.dataset.blank]||''; return; }
       this.updateDraft(el.dataset.blank,el.value);
     });
-    const area=document.querySelector('.en-text'); if(area) area.oninput=()=>this.updateDraft('text',area.value);
+    const area=document.querySelector('.en-text'); if(area) area.oninput=()=>{const cur=this.session(); if(!cur)return; cur.draft ||= {}; cur.draft.text=area.value; delete cur.draft.grammarScore; delete cur.draft.meaningScore; this.put('session',cur); const panel=document.getElementById('en-rule-feedback'); if(panel) panel.innerHTML=this.translationHint(q,area.value);};
+    const scorePanel=document.getElementById('en-rule-feedback');
+    if(scorePanel) scorePanel.onchange=e=>{const key=e.target.dataset.enSelfScore; if(!key)return; this.updateDraft(key,e.target.value); scorePanel.innerHTML=this.translationHint(q,area?.value||'');};
     const bind=(id,fn)=>{const e=document.getElementById(id); if(e)e.onclick=fn};
     bind('en-submit',()=>this.submit(q));
     bind('en-reveal',()=>{const cur=this.session(); if(!cur) return; if(!(cur.draft?.text||'').trim()){alert('请先写下译文，或选择跳过。');return;} cur.revealed=true; this.put('session',cur); this.render();});
