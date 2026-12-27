@@ -1023,7 +1023,7 @@ function scheduleSync() {
   syncTimer = setTimeout(syncNow, 0);
 }
 
-function refreshViews() {
+function refreshViews(preserveQuiz = false) {
   updateHeader();
   chapterOptions($('#chapter-select'), curState().settings.chapter);
   $('#count-select').value = curState().settings.count ?? 10;
@@ -1031,7 +1031,7 @@ function refreshViews() {
   if (state.ui.cur === 'en') renderEnglishHome(); else renderHome();
   if (!$('#page-wrong').classList.contains('hidden')) { if (state.ui.cur === 'en') renderEnglishWrong(); else renderWrong(); }
   if (!$('#page-stats').classList.contains('hidden')) { if (state.ui.cur === 'en') renderEnglishStats(); else renderStats(); }
-  if (state.ui.cur === 'en' && !$('#page-quiz').classList.contains('hidden') && EN.session()) EN.render();
+  if (!preserveQuiz && state.ui.cur === 'en' && !$('#page-quiz').classList.contains('hidden') && EN.session()) EN.render();
 }
 
 // 同一账号的请求串行执行。切换账号后，旧请求不能再修改新账号的状态或界面。
@@ -1077,7 +1077,7 @@ async function syncAccount(uid, version) {
     const needsWrite = dirty || !row?.state?.courses;
     dirty = needsWrite;
     persistLocal();
-    refreshViews();
+    refreshViews(true);
 
     if (needsWrite) {
       const start = revision;

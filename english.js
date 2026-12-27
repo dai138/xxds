@@ -304,24 +304,27 @@ const EN = {
       this.submit(q, q.options[parseInt(el.dataset.enIndex, 10)]);
     });
     document.querySelectorAll('select[data-blank]').forEach(el=>el.onchange=()=>{
-      const vals=Object.entries(s.draft).filter(([k,v])=>k!==el.dataset.blank && v).map(([,v])=>v);
-      if(s.wrong) Object.entries(saved.values||{}).forEach(([k,v])=>{if(saved.status?.[k]==='right') vals.push(v)});
-      if(el.value && vals.includes(el.value)) { alert('每个词在本篇中最多使用一次。'); el.value=s.draft[el.dataset.blank]||''; return; }
+      const cur=this.session(); if(!cur) return;
+      const curSaved=this.get('item:'+q.id) || saved;
+      const vals=Object.entries(cur.draft).filter(([k,v])=>k!==el.dataset.blank && v).map(([,v])=>v);
+      if(cur.wrong) Object.entries(curSaved.values||{}).forEach(([k,v])=>{if(curSaved.status?.[k]==='right') vals.push(v)});
+      if(el.value && vals.includes(el.value)) { alert('每个词在本篇中最多使用一次。'); el.value=cur.draft[el.dataset.blank]||''; return; }
       this.updateDraft(el.dataset.blank,el.value);
     });
     const area=document.querySelector('.en-text'); if(area) area.oninput=()=>this.updateDraft('text',area.value);
     const bind=(id,fn)=>{const e=document.getElementById(id); if(e)e.onclick=fn};
     bind('en-submit',()=>this.submit(q));
-    bind('en-reveal',()=>{if(!(s.draft.text||'').trim()){alert('请先写下译文，或选择跳过。');return;} s.revealed=true; this.put('session',s); this.render();});
+    bind('en-reveal',()=>{const cur=this.session(); if(!cur) return; if(!(cur.draft?.text||'').trim()){alert('请先写下译文，或选择跳过。');return;} cur.revealed=true; this.put('session',cur); this.render();});
     bind('en-right',()=>this.grade(q,true)); bind('en-wrong',()=>this.grade(q,false));
     bind('en-skip',()=>{
-      s.submitted=true;
-      s.results ||= {};
-      if(q.type==='single') s.results[q.id]={ type:'single', choice:'', ok:false, skipped:true };
-      else if(q.type==='translation') s.results[q.id]={ type:'translation', ok:false, skipped:true };
-      this.put('session',s); this.render();
+      const cur=this.session(); if(!cur) return;
+      cur.submitted=true;
+      cur.results ||= {};
+      if(q.type==='single') cur.results[q.id]={ type:'single', choice:'', ok:false, skipped:true };
+      else if(q.type==='translation') cur.results[q.id]={ type:'translation', ok:false, skipped:true };
+      this.put('session',cur); this.render();
     });
-    bind('en-next',()=>{s.index++;s.draft={};s.submitted=false;s.revealed=false;this.put('session',s);this.render();});
+    bind('en-next',()=>{const cur=this.session(); if(!cur) return; cur.index++; cur.draft={}; cur.submitted=false; cur.revealed=false; this.put('session',cur); this.render();});
     bind('en-retry-wrong',()=>this.start('all', true, q.id));
   },
   submit(q, picked=null) {
