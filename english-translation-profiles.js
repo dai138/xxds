@@ -124,6 +124,7 @@ const profiles = {
   },
   'final-translation-28': {
     core: [['越来越多学生', /\b(?:growing|increas\w*|rising|more(?: and more)?)\b.{0,35}\bstudents?\b/], ['在时尚界取得突出成就', /\b(?:fashion|apparel)\b.*\b(?:achiev\w*|success\w*|accomplish\w*|excel\w*|recognition|strides?|thriv\w*)\b|\b(?:achiev\w*|success\w*|accomplish\w*|excel\w*|recognition|strides?|thriv\w*)\b.*\b(?:fashion|apparel)\b/]],
+    partial: /\b(?:event|activit\w*|occasion)\b.{0,22}\bhelp\w*\b.{0,15}\bstudents?\b.{0,12}\bsucceed\w*\b/,
     details: [['通过这项活动', /\b(?:event|activit\w*|occasion|program\w*|initiative)\b/], ['成就令人瞩目', /\b(?:remarkabl\w*|impress\w*|notabl\w*|outstanding|great|significant|recognition|striking|substantial)\b/]],
     link: /\b(?:through|thanks to|via|with|because of|enable\w*|help\w*|allow\w*|used|as a result of)\b/,
     reverse: /\b(?:fewer|declining number|decreasing number|failed|achieved nothing)\b/,
@@ -176,7 +177,7 @@ const profiles = {
     details: [['指面试而非泛指招聘', /面试|面谈/]],
     link: /导致|拖慢|由于|因为|使|让|被|以致|因此/,
     reverse: /(?:面试|招聘).{0,10}(?:很快|加快|迅速)|申请.{0,10}(?:寥寥|很少|过少)/,
-    clause: /是|多|导致|让|使|慢|变得|加快/,
+    clause: /是|多|导致|让|使|快|慢|变得|加快/,
   },
   'quiz122139-trans-07': {
     core: [['定义斜杠青年', /\b(?:slash youth|slash generation|young slasher\w*|slash youngsters?|young slash\w*|slash young people|slashers?)\b/], ['青年从事多种职业', /\b(?:multiple|multi|several|more than one|different|many|various|two or more)\b.{0,16}\b(?:careers?|jobs?|occupation\w*|profession\w*|roles?)\b/]],
@@ -231,6 +232,7 @@ const profiles = {
   },
   'quiz121731-trans-23': {
     core: [['回避自己的情绪', /(?:回避|逃避|避免|躲避|不敢面对|不面对|忽视|压抑).{0,12}(?:情绪|感觉|感受)|(?:情绪|感觉|感受).{0,12}(?:回避|逃避|避免|躲避)/], ['身心健康受损', /(?:身心|心理和身体|心理和生理|精神和身体|心理与身体|心理及生理|心理和体能).{0,14}(?:负面|不良|损害|伤害|问题|影响)|(?:负面|不良|损害|伤害|影响).{0,20}(?:身心|心理.{0,8}(?:身体|生理)|精神.{0,8}身体)/]],
+    partial: /(?:情绪|感受).{0,16}(?:身心|身体|心理).{0,12}(?:不适|难受|不好|受损)/,
     details: [['影响长期存在', /长期|长久|长远|持久|时间更长/], ['后果是必然的', /必定|一定|必然|势必|迟早|注定|难免/]],
     link: /当|如果|会|便|就|将|导致|造成|带来|必然|势必|承受/,
     reverse: /(?:改善|保护|有益于).{0,12}(?:身心|健康)|(?:保持|维持).{0,6}健康/,
@@ -270,7 +272,7 @@ const profiles = {
     details: [['这种理念', /\b(?:idea|principle|approach|philosophy|concept)\b/]],
     link: /\b(?:focus\w*|emphas\w*|stress\w*|values?|prioritiz\w*|attention|encourag\w*|importance|highlights?)\b/,
     reverse: /\b(?:heavy meals?|reject\w*|ignore\w*|less attention)\b/,
-    clause: /\b(?:is|are|focus\w*|emphas\w*|stress\w*|values?|prioritiz\w*|calls?|pay\w*|encourag\w*|puts?)\b/,
+    clause: /\b(?:is|are|focus\w*|emphas\w*|stress\w*|values?|prioritiz\w*|calls?|pay(?:s|ed)?|encourag\w*|puts?)\b/,
   },
   'quiz121731-trans-29': {
     core: [['提倡低强度活动，例如太极', /\b(?:tai chi|taichi|tai ji|taiji|taijiquan)\b|\b(?:gentl\w*|low intensity|light|mild|low impact)\b.{0,20}\b(?:exercis\w*|activit\w*|workouts?)\b/], ['缓解抑郁症状', /\b(?:alleviat\w*|reliev\w*|reduc\w*|eas\w*|lessen\w*|mitigat\w*)\b.{0,20}\b(?:depress\w*|symptom\w*)\b/]],
@@ -291,6 +293,10 @@ for (const id of [
   'en-hw1216-46', 'en-hw1216-47', 'final-translation-21', 'final-translation-23',
   'final-translation-24', 'quiz122139-trans-03', 'quiz122139-trans-04', 'quiz122139-trans-09'
 ]) profiles[id].conflictLimit = 1;
+profiles['en-hw1216-21'].conflictLimit = text => /(?:乐趣|快乐|愉悦).{0,10}(?:自豪|骄傲)/.test(text) ? 2 : 0;
+profiles['final-translation-23'].conflictLimit = text => /精彩|丰富多彩|充满乐趣/.test(text) ? 0.5 : 1;
+profiles['quiz122139-trans-06'].conflictLimit = text => /(?:寥寥|很少|过少)/.test(text) ? 0 : 1;
+profiles['quiz122139-trans-11'].conflictLimit = text => /卖蛋糕给我/.test(text) ? 1.5 : 0;
 profiles['final-translation-21'].conflictLimit = text => /赞赏|称赞|表扬/.test(text) ? 0.5 : 1;
 profiles['final-translation-25'].conflictLimit = text => /脱下来/.test(text) ? 2 : 0;
 profiles['quiz122139-trans-02'].conflictLimit = text => /because society/.test(text) ? 2.5 : 0.5;

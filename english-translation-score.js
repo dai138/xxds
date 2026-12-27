@@ -120,6 +120,13 @@ function structureIssue(q, text) {
 
 function englishClause(text, profile) {
   const finite = /\b(?:is|are|am|was|were|do|does|did|has|have|had|can|could|may|might|will|would|should|must)\b/;
+  const subject = text.match(/^(?:he|she|it|we|they|i|you) (?:(?:also|often|regularly|usually|sometimes|really|just|always|never|frequently|generally|now|only) )*/);
+  if (subject) {
+    const predicate = text.slice(subject[0].length);
+    return /^\w+\b/.test(predicate) &&
+      (predicate.match(finite)?.index === 0 || predicate.match(profile.clause)?.index === 0 ||
+        /^(?:like[sd]?|need\w*|plan\w*|want\w*|play\w*|walk\w*|order\w*|pick\w*|saw|went|got|found)\b/.test(predicate));
+  }
   const general = /^\s*(?:the|a|an|this|these|those|he|she|it|we|they|i|you|most|some|many|my|your|our|people|[a-z]+) (?:[a-z]+ ){0,6}(?:aims?|arrive[sd]?|close[sd]?|live[sd]?|happen[sd]?|play[sd]?|arriv\w*|open\w*|walk\w*|pick\w*|need\w*|order\w*|broke|took|grow[sn]?|plan[sn]?|work[sn]?|appreciat\w*|stand[sn]?|comes?|take[sn]?)\b/;
   return finite.test(text) || profile.clause.test(text) || general.test(text);
 }
@@ -144,11 +151,12 @@ function assessGrammar(q, answer, text, profile, observation) {
   }
 
   // Positive sentence evidence is required before awarding points in any category.
-  const structure = syntax ? (clause ? 0.5 : 0) : clause ? 2 : 0.5;
-  const verbScore = clause && !verbs ? 1 : 0;
+  const structure = syntax ? (clause ? 1 : 0) : clause ? 2 : 0.5;
+  const badVerbForm = verbs || syntax.includes('“and held”');
+  const verbScore = clause && !badVerbForm ? 1 : 0;
   const usageScore = clause && !usage && !fallback ? 1 : usage && !english ? 0.5 : 0;
   const agreementScore = clause && !agreement ? 1 : 0;
-  const significantSyntax = Boolean(syntax && !/is held|there.*are/i.test(syntax));
+  const significantSyntax = Boolean(syntax && !/“and held”|“there”存在句/i.test(syntax));
   const value = significantSyntax ? Math.min(2.5, structure + verbScore + usageScore + agreementScore)
     : structure + verbScore + usageScore + agreementScore;
   return {
@@ -196,7 +204,7 @@ function score(q, answer) {
   const issues = [...grammar.issues];
   if (conflict) {
     const limit = typeof profile.conflictLimit === 'function' ? profile.conflictLimit(text) : profile.conflictLimit;
-    meaning = Math.min(meaning, reversed ? (limit ?? 0.5) : 1.5);
+    meaning = Math.min(meaning, limit ?? (reversed ? 0.5 : 1.5));
     issues.push('“' + conflict[0] + '”改变了原文的意思。' + (legacy.structured?.meaningHint || '请对照原文的意思。'));
   } else if (grammar.fragment) {
     meaning = Math.min(2.5, Math.max(1, meaning));
