@@ -78,7 +78,12 @@ const EN = {
     this.put('session',{ ids:list.map(q=>q.id), index:0, wrong, draft:{}, results:{}, submitted:false, revealed:false });
     show('quiz'); this.render();
   },
-  updateDraft(key,value) { const s=this.session(); s.draft[key]=value; this.put('session',s); },
+  updateDraft(key, value) {
+    const s = this.session();
+    s.draft[key] = value;
+    if (key === 'text') persistLocal();
+    else this.put('session', s);
+  },
   sessionScore(s) {
     let r=0,w=0;
     Object.values(s.results || {}).forEach(res=>{
@@ -208,9 +213,10 @@ const EN = {
     return html;
   },
   translationHint(q, text, result) {
-    const score=result?.score || window.EnglishTranslationRules?.score(q,text);
+    const score = result?.score;
+    const diagnostics = score?.issues || (text ? window.EnglishTranslationRules?.score(q, text)?.issues : []);
     if(!score) return '<div class="en-rule-note">评分暂不可用。</div>';
-    return `<div class="en-total-score">${score.total} / 10</div>${score.issues.map(issue=>`<div class="en-rule-warning">${esc(issue)}</div>`).join('')}`;
+    return `<div class="en-total-score">${score.total} / 10</div>${(diagnostics || []).map(issue=>`<div class="en-rule-warning">${esc(issue)}</div>`).join('')}`;
   },
   render() {
     const s=this.session(); if(!s) return;
@@ -282,9 +288,9 @@ const EN = {
       const res=s.results?.[q.id];
       if(s.submitted && res?.type==='translation' && !res.skipped) {
         html+=`<div id="en-rule-feedback" class="en-rule-feedback" aria-live="polite">${this.translationHint(q,s.draft?.text||'',res)}</div>`;
-        html+=`<div class="essay-ans"><pre>参考译文：${esc(q.answer)}</pre></div>`;
+        html+=`<div class="essay-ans"><pre>推荐译法：${esc(q.answer)}</pre></div>`;
       } else if(s.submitted && s.revealed) {
-        html+=`<div class="essay-ans"><pre>参考译文：${esc(q.answer)}</pre></div>`;
+        html+=`<div class="essay-ans"><pre>推荐译法：${esc(q.answer)}</pre></div>`;
       }
       if(!s.submitted) {
         html+='<div class="en-actions"><button class="btn btn-primary" id="en-submit">提交答案</button><button class="btn" id="en-skip">跳过（不计分）</button></div>';
@@ -326,7 +332,6 @@ const EN = {
     s.results ||= {};
     if(q.type==='translation') {
       const text=(s.draft?.text||'').trim();
-      if(!text) {alert('请先写下译文，或选择跳过。');return;}
       const score=window.EnglishTranslationRules?.score(q,text);
       if(!score) {alert('本地评分暂不可用，请稍后重试。');return;}
       const ok=score.total>=6;
@@ -365,7 +370,7 @@ const EN = {
 function renderEnglishHome() {
   $('#standard-home').classList.add('hidden'); $('#english-home').classList.remove('hidden');
   const all=EN.bank(), qs=all.filter(q=>!q.review_reason), review=all.filter(q=>q.review_reason), session=EN.session();
-  $('#english-home').innerHTML=`<h3>英语 · 选择题型</h3><p>目前接入 ${qs.filter(q=>q.type==='banked_cloze').length} 篇选词填空、${qs.filter(q=>q.type==='single').length} 道单选、${qs.filter(q=>q.type==='translation').length} 道翻译。九份作业均已收齐，答案来源见题目。</p><div class="mode-grid"><div class="mode-card" onclick="EN.start('banked_cloze')"><div class="mc-title">选词填空</div><div class="mc-desc">每轮 1 篇（10 空），逐空判分，交卷后标出错空</div></div><div class="mode-card" onclick="EN.start('single')"><div class="mc-title">单选题</div><div class="mc-desc">每轮 10 题，点选项立即判分，标出正确项与错选项</div></div><div class="mode-card" onclick="EN.start('translation')"><div class="mc-title">翻译混练</div><div class="mc-desc">每轮 5 题，提交后自动评分，按方向正确率调配</div></div></div>${session && session.index<session.ids.length?'<div class="en-actions"><button class="btn btn-primary" onclick="show(\'quiz\');EN.render()">继续上次练习</button></div>':''}<div class="home-tip">草稿自动保存；跳过不计分。登录后与其他科目一起同步。</div>${review.length?`<details><summary>待核验原题（${review.length} 题，不计入可练数量）</summary>${review.map(q=>`<div class="wrong-item"><div class="en-source">${esc(EN.source(q))} · ${esc(q.review_reason)}</div><div>${esc(q.stem)}</div><div>${q.options.map((x,i)=>`${'ABCD'[i]}. ${esc(x)}`).join('　')}</div><div class="en-source">待核验参考：${esc(q.answer)}（${esc(q.answer_source)}，不能据此判分）</div></div>`).join('')}</details>`:''}`;
+  $('#english-home').innerHTML=`<h3>英语 · 选择题型</h3><p>目前接入 ${qs.filter(q=>q.type==='banked_cloze').length} 篇选词填空、${qs.filter(q=>q.type==='single').length} 道单选、${qs.filter(q=>q.type==='translation').length} 道翻译。九份作业均已收齐，答案来源见题目。</p><div class="mode-grid"><div class="mode-card" onclick="EN.start('banked_cloze')"><div class="mc-title">选词填空</div><div class="mc-desc">每轮 1 篇（10 空），逐空判分，交卷后标出错空</div></div><div class="mode-card" onclick="EN.start('single')"><div class="mc-title">单选题</div><div class="mc-desc">每轮 10 题，点选项立即判分，标出正确项与错选项</div></div><div class="mode-card" onclick="EN.start('translation')"><div class="mc-title">翻译混练</div><div class="mc-desc">每轮 5 题，提交后自动评分，按方向正确率调配</div></div></div>${session && session.index<session.ids.length?'<div class="en-actions"><button class="btn btn-primary" onclick="show(\'quiz\');EN.render()">继续上次练习</button></div>':''}<div class="home-tip">翻译草稿保存在本机。跳过不计分，登录后可同步练习进度。</div>${review.length?`<details><summary>待核验原题（${review.length} 题，不计入可练数量）</summary>${review.map(q=>`<div class="wrong-item"><div class="en-source">${esc(EN.source(q))} · ${esc(q.review_reason)}</div><div>${esc(q.stem)}</div><div>${q.options.map((x,i)=>`${'ABCD'[i]}. ${esc(x)}`).join('　')}</div><div class="en-source">待核验参考：${esc(q.answer)}（${esc(q.answer_source)}，不能据此判分）</div></div>`).join('')}</details>`:''}`;
 }
 function renderEnglishWrong() {
  const all=EN.bank().filter(q=>EN.wrong(q)), qs=all.filter(q=>!q.review_reason), review=all.filter(q=>q.review_reason);

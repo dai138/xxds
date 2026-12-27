@@ -116,53 +116,5 @@ const diagnosticFragments = {
   "quiz121731-trans-29": [["提倡太极这类","advocates low-intensity exercises such as Tai Chi"],["减轻抑郁症状","help alleviate symptoms of depression"]],
   "quiz121731-trans-30": [["健康的生活方式让中国年轻人","a healthy lifestyle enables Chinese young people"],["在应对不快和压力时表现得更好","perform better when dealing with unpleasantness and stress"]],
 };
-function score(q, answer) {
- const result=evaluate(q,answer), text=norm(answer);
- if(result.empty) return null;
- if(result.copied) return {total:0,grammar:0,meaning:0,issues:['输入与原文相同；请将句子翻译成目标语言。']};
- if(result.unavailable || !diagnosticFragments[q.id]) return null;
- const exact=text===norm(q.answer);
- const ratio=result.matched.length/result.total;
- let meaning=(exact || result.structured?.meaning===5)?5:Math.round(5*ratio);
- let grammar=ratio===0&&!exact&&result.structured?.meaning!==5?0:5;
- const issues=[];
- if(grammar===0) issues.push('未识别出与原文对应的有效译文，请结合原文重新翻译。');
- const corrections=[
-  [/\b(he|she|it) are\b/, m=>`“${m[0]}”主谓不一致，可改为“${m[1]} is”。`],
-  [/\b(he|she|it) have\b/, m=>`“${m[0]}”主谓不一致，可改为“${m[1]} has”。`],
-  [/\b(he|she|it) do\b/, m=>`“${m[0]}”主谓不一致，可改为“${m[1]} does”。`],
-  [/\bis hold\b/, ()=> '“is hold”被动语态形式有误，应改为“is held”。'],
-  [/\b(?:begins|starts) in 2013\b/, m=>`“${m[0]}”描述 2013 年发生的事，应使用过去时。`]
- ];
- if(q.direction==='中译英' && !exact) for(const [re,format] of corrections) {const m=text.match(re); if(m) issues.push(format(m));}
- const spec=root.EnglishStructuredRules?.specs?.[q.id];
- if(!exact && result.structured?.grammarBad) {
-   const match=text.match(spec?.grammarBad || spec?.gb);
-   if(match && !issues.length) {
-     const hint=spec.grammarHint || spec.gh || '';
-     const advice=!hint || /^(?:请)?检查/.test(hint) ? `可参考“${q.answer}”。` : hint;
-     issues.push(`“${match[0]}”句式可能有误。${advice}`);
-   }
- }
- if(issues.length) grammar=Math.min(grammar,4);
- if(!exact && result.structured?.bad) {
-   const match=text.match(spec?.bad);
-   if(match) {
-     meaning=Math.min(meaning,4);
-     const advice=spec.meaningHint || spec.mh || result.structured.meaningHint;
-     issues.push(`“${match[0]}”可能与原意不符；${advice || `可参考“${q.answer}”。`}`);
-   }
- }
- if(!exact && meaning<5) {
-   const missing=new Set(result.review);
-   rules[q.id].forEach(([label],i)=>{
-     if(missing.has(label)) {
-       const [source,suggestion]=diagnosticFragments[q.id][i];
-       issues.push(`可能漏译“${source}”，可译为“${suggestion}”。`);
-     }
-   });
- }
- return {total:grammar+meaning,grammar,meaning,issues};
-}
-root.EnglishTranslationRules={version:'3.1',evaluate,score,rules,diagnosticFragments};
+root.EnglishTranslationRules={evaluate,rules,diagnosticFragments};
 })(typeof window==='undefined'?globalThis:window);

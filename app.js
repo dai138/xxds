@@ -1042,6 +1042,24 @@ function mergeStates(base, add) {   // 整站状态合并：逐科 mergeCourse�
   out.updatedAt = Math.max(baseT, addT);
   return out;
 }
+// Translation drafts and diagnostic text stay in the device's local save.
+function stripTranslationText(snapshot) {
+  const session = snapshot?.courses?.en?.english?.session?.value;
+  if (!session) return false;
+  let changed = false;
+  if (session.draft && Object.hasOwn(session.draft, 'text')) {
+    delete session.draft.text;
+    changed = true;
+  }
+  for (const result of Object.values(session.results || {})) {
+    const score = result?.type === 'translation' ? result.score : null;
+    if (score && Object.keys(score).some(key => key !== 'total')) {
+      result.score = { total: score.total };
+      changed = true;
+    }
+  }
+  return changed;
+}
 // 旧版「线性代数刷题系统」云端进度 → 并入本课程
 function legacyCloudToLa(legacy) {
   if (!legacy || !legacy.q) return null;
@@ -1105,13 +1123,14 @@ async function syncAccount(uid, version) {
       if (version !== accountVersion) return false;
       cloud = legacy.data?.state;
     }
+    const hadPrivateTranslation = stripTranslationText(cloud);
     if (cloud?.courses) {
       state = mergeStates(state, cloud);
     } else {
       const la = legacyCloudToLa(cloud);
       if (la) state.courses.la = mergeCourse(state.courses.la, la);
     }
-    const needsWrite = dirty || !row?.state?.courses;
+    const needsWrite = dirty || hadPrivateTranslation || !row?.state?.courses;
     dirty = needsWrite;
     persistLocal();
     refreshViews(true);
@@ -1120,7 +1139,9 @@ async function syncAccount(uid, version) {
       const start = revision;
       // 用读到的版本做条件更新。另一台设备先保存时，重新读取、合并后再写入。
       const updated_at = new Date(Math.max(Date.now(), (Date.parse(row?.updated_at) || 0) + 1)).toISOString();
-      const body = { state: JSON.parse(JSON.stringify(state)), updated_at };
+      const snapshot = JSON.parse(JSON.stringify(state));
+      stripTranslationText(snapshot);
+      const body = { state: snapshot, updated_at };
       const result = row
         ? await sb.from('hub_progress').update(body).eq('user_id', uid)
           .eq('updated_at', row.updated_at).select('user_id').maybeSingle()
