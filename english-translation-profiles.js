@@ -1,9 +1,21 @@
 /* Meaning units are grouped as core (3 points), details (1) and relationships (1). */
 (function(root) {
 'use strict';
+const acceptance = '(?:接纳|接受|承认|认可|认同)';
+const emotion = '(?:情绪|情感|感受|心情)';
+const situation = '(?:情境|情况|处境|环境|事情|情形|现实|现状|境遇)';
+const difference = '(?:不同(?:于|的事)?|有别(?:于)?|不(?:相)?等于|区分|分清|区别|两回事|两码事|不能.{0,8}(?:混为一谈|等同)|不代表)';
+const feelingPhrase = acceptance + '.{0,12}' + emotion;
+const situationPhrase = acceptance + '.{0,28}' + situation;
+const acceptanceComparison = new RegExp(
+  feelingPhrase + '.{0,18}' + difference + '.{0,10}' + situationPhrase + '|' +
+  feelingPhrase + '.{0,15}(?:与|和|同|跟|及).{0,10}' + situationPhrase + '.{0,15}' + difference + '|' +
+  '(?:区分|分清|区别)' + '.{0,12}' + feelingPhrase + '.{0,12}' + situationPhrase + '|' +
+  feelingPhrase + '.{0,15}(?:与|和|同|跟).{0,24}' + situation + '.{0,14}(?:是两回事|是两码事)'
+);
 const profiles = {
   'en-hw1216-21': {
-    core: [['进食从生理需要升为艺术', /(?:吃|进餐|进食|饮食).*(?:升|变|转|成|提高).*艺术|(?:升|变|转).*(?:吃|进餐|进食).*艺术/], ['美食带来的愉悦和自豪', /(?:快乐|乐趣|愉悦|愉快|享受|欣慰).*(?:自豪|骄傲)|(?:自豪|骄傲).*(?:快乐|乐趣|愉悦|愉快)/]],
+    core: [['进食从生理需要升为艺术', /(?:吃|进餐|进食|饮食).*(?:升|变|转|成|提高).*艺术|(?:升|变|转).*(?:吃|进餐|进食).*艺术/], ['美食带来的愉悦和自豪', /(?:快乐|乐趣|愉悦|愉快|享受|欣慰|欢喜).*(?:自豪|骄傲)|(?:自豪|骄傲).*(?:快乐|乐趣|愉悦|愉快)/]],
     partial: /(?:生理|生物).{0,14}(?:吃|进食).{0,14}艺术|(?:美食|饮食|烹饪).{0,12}(?:快乐|乐趣|愉悦|欣慰|享受)/,
     details: [['原本只是生理需要', /生理|生物|身体需要|生存|维持生命|填饱肚子/]],
     link: /(?:从|由|原本|本来|原先|原来|本是|单纯|仅为|只为).{0,35}(?:变|升|化|成|提高).{0,12}艺术/,
@@ -18,6 +30,7 @@ const profiles = {
     clause: /\b(?:uses?|includes?|involve[sd]?|may be|can be|are|is|cook|employs?|avoid\w*|exclud\w*)\b/,
   },
   'en-hw1216-45': {
+    anchor: /\b(?:sichuan|szechuan)\b/,
     core: [['辣', /\b(?:spicy|hot|heat|peppery)\b/], ['甜', /\b(?:sweet\w*|sugary)\b/], ['酸', /\b(?:sour|tart)\b/], ['咸', /\b(?:salt|salty|saline)\b/], ['麻', /\b(?:numb\w*|tingl\w*)\b/]],
     details: [['川菜的口味', /\b(?:sichuan|szechuan)\b.*\b(?:cuisine|food|dishes|cooking|flavou?rs?|tastes?)\b/]],
     link: /\b(?:wide range|variet\w*|various|many|divers\w*|different|include\w*|such as|like|can be|some dishes)\b/,
@@ -33,7 +46,7 @@ const profiles = {
   },
   'en-hw1216-47': {
     core: [['川菜享有盛誉', /\b(?:sichuan|szechuan)\b.*\b(?:renown\w*|famous|celebrat\w*|known|reputation|acclaim|well regarded|popular)\b|\b(?:reputation|acclaim|fame|renown)\b.*\b(?:sichuan|szechuan)\b/], ['香辣可口的风味', /\b(?:spicy|spiciness|heat|hot|piquant)\b/]],
-    details: [['享誉国内外', /\b(?:home and abroad|china and (?:abroad|overseas)|domestic\w* and international\w*|worldwide|around the world|in china and beyond|both domestically and abroad)\b/], ['香气和可口的味道', /\b(?:fragrant|aromatic|fragrance|delicious|mouthwatering|tasty|savou?ry|flavou?rful|delectable)\b/]],
+    details: [['享誉国内外', /\b(?:home and abroad|china and (?:abroad|overseas)|domestic\w* and international\w*|worldwide|around the world|within and outside china|in china and beyond|both domestically and abroad)\b/], ['香气和可口的味道', /\b(?:fragrant|aromatic|fragrance|delicious|mouthwatering|tasty|savou?ry|flavou?rful|delectable)\b/]],
     link: /\b(?:for|because|owing to|thanks to|earned|made|due to)\b/,
     reverse: /\b(?:little known|unpopular|unknown|not (?:famous|renowned)|never (?:famous|renowned))\b/,
     clause: /\b(?:is|are|has|enjoys?|earned|made|became|commands?)\b/,
@@ -78,7 +91,7 @@ const profiles = {
     core: [['人们受到嘲笑', /(?:被|受|遭|让|受到|遭到).{0,16}(?:嘲笑|嘲讽|取笑|讥笑)|(?:嘲笑|取笑).{0,6}(?:因为|由于)/], ['某些时尚或穿衣选择', /时尚|穿着|服装|穿衣|穿搭|着装|衣着|服饰/]],
     details: [['常常发生', /常|往往|屡|时常/]],
     link: /因为|由于|因.{0,20}而|让|招来|引来|导致/,
-    reverse: /得到.{0,4}(?:赞赏|称赞)|获.{0,4}表扬|(?:从不|从未|不会).{0,6}(?:嘲笑|取笑)|(?:人们|有人).{0,8}(?:去|主动)嘲笑/,
+    reverse: /得到.{0,4}(?:赞赏|称赞)|获.{0,4}表扬|赢得.{0,8}(?:尊敬|赞扬)|(?:从不|从未|不会).{0,6}(?:嘲笑|取笑)|(?:人们|有人).{0,8}(?:去|主动)嘲笑/,
     clause: /被|受|遭|让|去嘲笑|得到|因为|招来|导致/,
   },
   'final-translation-22': {
@@ -90,10 +103,10 @@ const profiles = {
     clause: /重要|让|是|会|造就|成就|毫无|塑造|应该/,
   },
   'final-translation-23': {
-    core: [['只有一种穿衣或时尚风格', /(?:一种|单一|唯一|同一种|风格都一样|风格一致).{0,15}(?:时尚|风格|穿着|着装)|(?:时尚|风格|穿着|着装).{0,10}(?:只有一种|一样|单一|一致)/], ['世界沉闷乏味', /(?:世界|生活).{0,14}(?:沉闷|无趣|单调|乏味|枯燥|无聊|缺少色彩)|(?:沉闷|无趣|单调|乏味|枯燥|无聊).{0,15}(?:世界|生活)/]],
-    details: [['乏味的程度很深', /十分|非常|多么|很|极其|何等|单调.{0,8}(?:无趣|无聊|乏味)|乏味.{0,7}(?:单调|无聊)/]],
-    link: /如果|假如|倘若|若|只要|那么|就会|将会/,
-    reverse: /(?:世界).{0,7}(?:很精彩|丰富多彩|充满乐趣)|(?:只有|仅有)(?:两|二|三|多)种.{0,8}(?:时尚|风格)|(?:乏味|无聊).{0,10}所以.{0,6}(?:只能有|只有)/,
+    core: [['只有一种穿衣或时尚风格', /(?:一种|一副|一个样子|单一|唯一|同一种|风格都一样|风格一致).{0,15}(?:时尚|风格|穿着|着装|穿衣|打扮|装扮)|(?:时尚|风格|穿着|着装|穿衣|打扮|装扮).{0,10}(?:只有一种|只有一个样子|只有一副|一样|单一|一致)/], ['世界沉闷乏味', /(?:世界|世上|生活|天下).{0,14}(?:沉闷|无趣|单调|乏味|枯燥|无聊|没趣|没意思|索然无味|缺少色彩)|(?:沉闷|无趣|单调|乏味|枯燥|无聊|没趣|没意思|索然无味).{0,15}(?:世界|世上|生活|天下)/]],
+    details: [['乏味的程度很深', /十分|非常|多么|很|极其|何等|真是|透了|单调.{0,8}(?:无趣|无聊|乏味)|乏味.{0,7}(?:单调|无聊)/]],
+    link: /如果|假如|倘若|若|只要|要是|那么|就会|将会/,
+    reverse: /(?:世界|世上).{0,15}(?:很精彩|丰富多彩|充满乐趣|最有意思)|(?:只有|仅有)(?:两|二|三|多)种.{0,8}(?:时尚|风格)|(?:乏味|无聊).{0,10}所以.{0,6}(?:只能有|只有)/,
     clause: /只有|存在|精彩|是|有点|会|变|觉得|多么/,
   },
   'final-translation-24': {
@@ -104,14 +117,15 @@ const profiles = {
     clause: /可以|能|会|让|被|也许|喜欢|吸引|表达/,
   },
   'final-translation-25': {
-    core: [['看上去多么荒唐', /荒唐|可笑|滑稽|荒谬|离谱|奇怪|古怪|夸张/], ['你或许能驾驭它', /驾驭|穿出|撑起|穿好|穿得.{0,6}(?:好看|合适)|穿得来|适合穿|搭得好|把.{0,8}穿出/]],
+    core: [['看上去多么荒唐', /荒唐|可笑|滑稽|荒谬|离谱|奇怪|古怪|夸张|挺怪|怪异/], ['你或许能驾驭它', /驾驭|穿出|撑起|穿好|穿得.{0,6}(?:好看|合适)|穿得来|适合穿|搭得好|把.{0,8}穿出/]],
     details: [['说不定正是你', /可能|也许|或许|说不定|没准|或能|没准儿/]],
-    link: /无论|无关|不管|哪怕|尽管|即便|即使|再.{0,10}(?:也|或许)/,
+    link: /无论|无关|不管|哪怕|尽管|即便|即使|就算|纵使|再.{0,10}(?:也|或许)/,
     reverse: /绝不|永远不能|不可能|无法.{0,4}(?:驾驭|穿)|穿不出|未必喜欢穿|脱下来/,
     clause: /觉得|看上去|看起来|看着|是|可能|会|能|不妨|驾驭|好看|穿/,
   },
   'final-translation-26': {
     core: [['活动创始于2013年', /\b2013\b.*\b(?:begin\w*|start\w*|foun\w*|launch\w*|held|debut\w*|first|inaugurat\w*)\b|\b(?:begin\w*|began|start\w*|foun\w*|launch\w*|held|debut\w*|first|inaugurat\w*|took place)\b.*\b2013\b/], ['每年在北京举行', /\bbeijing\b.*\b(?:every year|each year|annual\w*|yearly)\b|\b(?:every year|each year|annual\w*|yearly)\b.*\bbeijing\b/]],
+    domain: /\b(?:college|student\w*|universit\w*)\b.{0,25}\b(?:fashion week|fashion event)\b/,
     details: [['中国国际大学生时装周', /\b(?:china\w*|chinese)\b.*\b(?:fashion week|fashion show)\b.*\b(?:college|universit\w*|student\w*)\b|\b(?:china\w*|chinese)\b.*\b(?:college|universit\w*|student\w*)\b.*\bfashion week\b/]],
     link: /\b(?:since|held|takes? place|occurs?|runs?|host\w*|and|now|annual\w*|staged)\b/,
     reverse: /\b(?:ended|ceased|closed) in 2013\b|\b(?:never|doesn t) (?:held|take|took)|\b(?:every two years|biennial\w*)\b|\b(?:shanghai|guangzhou|shenzhen)\b|\b(?:19|20)(?!13)\d{2}\b/,
@@ -134,9 +148,10 @@ const profiles = {
   },
   'final-translation-29': {
     core: [['展示服装', /\b(?:show\w*|display\w*|present\w*|exhibit\w*|model\w*|showcas\w*)\b.*\b(?:clothes|clothing|garments?|outfits?|attire|looks?)\b|\b(?:clothes|clothing|garments?|outfits?|attire|looks?)\b.*\b(?:show\w*|display\w*|present\w*|exhibit\w*|model\w*|showcas\w*)\b/], ['服装风格各异', /\b(?:varied|variet\w*|various|different|divers\w*|assortment|many kinds|range|mixed|distinct)\b/]],
+    partial: /\b(?:runway|catwalk)\b.{0,30}\b(?:identical|uniform|the same)\b/,
     details: [['在T台展示', /\b(?:runway|catwalk)\b/]],
     link: /\b(?:in|on|at|across|came|come|feature\w*|present\w*|were|was|show\w*)\b/,
-    reverse: /\b(?:same|identical|single|one) (?:style|fashion|look)\b/,
+    reverse: /\b(?:same|identical|single|one) (?:style|fashion|look|kind of outfit)\b|\ball (?:identical|alike|the same)\b/,
     clause: /\b(?:show\w*|display\w*|present\w*|model\w*|is|are|was|were|came|come|feature\w*)\b/,
   },
   'final-translation-30': {
@@ -147,9 +162,9 @@ const profiles = {
     clause: /\b(?:are|is|seek\w*|work\w*|strive\w*|aim\w*|want\w*|devot\w*|commit\w*|plan\w*)\b(?!$)/,
   },
   'quiz122139-trans-02': {
-    core: [['斜杠生活方式流行', /\b(?:slash\w*|multi career|portfolio careers?|several careers)\b.*\b(?:popular\w*|widespread|rise|trend|catches on|grow\w*|enthusiasm)\b|\b(?:popular\w*|widespread|rise|trend|grow\w*)\b.*\b(?:slash\w*|multi career|portfolio careers?|several careers)\b/], ['社会更具多样性', /\b(?:divers\w*|variety|varied|different ways of life|plural\w*)\b/]],
+    core: [['斜杠生活方式流行', /\b(?:slash\w*|multi career|portfolio careers?|several careers)\b.*\b(?:popular\w*|widespread|rise|trend|catches on|grow\w*|gain\w* ground|enthusiasm)\b|\b(?:popular\w*|widespread|rise|trend|grow\w*|enthusiasm)\b.*\b(?:slash\w*|multi career|portfolio careers?|several careers)\b/], ['社会更具多样性', /\b(?:divers\w*|variety|varied|different ways of life|plural\w*)\b/]],
     details: [['社会更加包容', /\b(?:inclus\w*|accepting|welcom\w*|toleran\w*|open minded|open to)\b/]],
-    link: /\b(?:shows?|indicat\w*|sign\w*|reflect\w*|suggest\w*|demonstrat\w*|evidence|signal\w*|points? to)\b/,
+    link: /\b(?:shows?|indicat\w*|sign\w*|reflect\w*|suggest\w*|demonstrat\w*|evidence|signal\w*|points? to|tells? us)\b/,
     reverse: /\b(?:less|decreas\w*) (?:divers\w*|inclus\w*|accepting|welcom\w*)\b|\b(?:choose|pursue)\b.{0,35}\bbecause society\b/,
     clause: /\b(?:show\w*|indicat\w*|is|are|reflect\w*|suggest\w*|catches on|has|choose)\b/,
   },
@@ -161,7 +176,7 @@ const profiles = {
     clause: /\b(?:are|is|will|have|choose|would|prefer|pay|spend)\b/,
   },
   'quiz122139-trans-04': {
-    core: [['从事多项职业', /\b(?:multiple|multi|many|more than one|several|different|two or more)\b.{0,15}\b(?:careers?|jobs?|occupation\w*|profession\w*|roles?)\b/], ['有利和有弊', /\b(?:advantages?|benefits?|merits?|pros|upsides?|positives?|rewards?)\b.*\b(?:disadvantages?|drawbacks?|downsides?|cons|negatives?)\b|\b(?:disadvantages?|drawbacks?|downsides?|cons|negatives?)\b.*\b(?:advantages?|benefits?|merits?|pros|upsides?|positives?|rewards?)\b|\bdouble edged sword\b/]],
+    core: [['从事多项职业', /\b(?:multiple|multi|many|more than one|several|different|two or more)\b.{0,15}\b(?:careers?|jobs?|occupation\w*|profession\w*|roles?)\b/], ['有利和有弊', /\b(?:advantages?|benefits?|merits?|pros|upsides?|positives?|rewards?|perks?)\b.*\b(?:disadvantages?|drawbacks?|downsides?|cons|negatives?|pitfalls?)\b|\b(?:disadvantages?|drawbacks?|downsides?|cons|negatives?|pitfalls?)\b.*\b(?:advantages?|benefits?|merits?|pros|upsides?|positives?|rewards?|perks?)\b|\bdouble edged sword\b/]],
     details: [['谈的是持有或从事工作', /\b(?:work\w*|hold\w*|hav\w*|tak\w*|pursu\w*|do\w*|jugg\w*|engag\w*|multiple careers?)\b/]],
     link: /\b(?:both|and|as well as|has|comes with|carries|offers?|double edged)\b/,
     reverse: /\b(?:only (?:advantages?|benefits?|drawbacks?|disadvantages?)|no (?:advantages?|benefits?|disadvantages?|drawbacks?|cons)|without (?:drawbacks|benefits|any disadvantages))\b/,
@@ -218,14 +233,14 @@ const profiles = {
     core: [['生意非常成功', /(?:生意|事业|业务|店|买卖).{0,14}(?:成功|红火|兴隆|火爆|不错|很好|旺|好极)/], ['排队购买我做的蛋糕', /(?:排(?:着|起了)?队|排起.{0,8}队|排成长队).{0,25}(?:买|购).{0,8}蛋糕/]],
     details: [['是我的蛋糕', /我.{0,8}蛋糕|我做的/]],
     link: /排(?:着|起了)?队|排起.{0,8}队|排成长队|顾客|人们|客人/,
-    reverse: /(?:失败|一塌糊涂|没人.{0,4}买)|卖蛋糕给我/,
+    reverse: /(?:失败|不成功|一塌糊涂|没人.{0,4}买)|卖蛋糕给我/,
     clause: /成功|失败|生意很好|生意不错|生意.{0,5}红火|排队|排起|来买|卖|购/,
   },
   'quiz121731-trans-21': {
     core: [['视为合理正常并接纳不快情绪', /(?:接纳|接受|承认|坦然|认可|看作|视为|当作).{0,25}(?:负面|不快|不愉快|难受|负性|不好|不适|负面的|情绪|情感|正常)/], ['状态会好一些', /更好|好过|好些|更有(?:益|利)|益处|更顺利|表现更佳|有益|更健康|状态较好/]],
     details: [['当作合适、正常的感受', /正常|合理|适当|合情|恰当/], ['对照对抗或压抑', /对抗|抵抗|抗拒|压抑|压制|压下|抑制|摆脱/]],
     link: /而(?:不是|非|不)|不去|比.{0,30}更|当.{0,55}(?:时|就)|好于|胜过/,
-    reverse: /越.{0,12}(?:抗拒|压抑).{0,20}越.{0,9}好|应该.{0,5}对抗情绪/,
+    reverse: /越.{0,12}(?:抗拒|压抑).{0,20}越.{0,9}好|应该.{0,5}对抗情绪|(?:有义务|应该|必须).{0,6}(?:压抑|压制).{0,5}情绪/,
     clause: /接纳|接受|会|使|得|视为|看作|承认/,
   },
   'quiz121731-trans-22': {
@@ -240,7 +255,7 @@ const profiles = {
     partial: /(?:情绪|感受).{0,16}(?:身心|身体|心理).{0,12}(?:不适|难受|不好|受损)/,
     details: [['影响长期存在', /长期|长久|长远|持久|时间更长/], ['后果是必然的', /必定|一定|必然|势必|迟早|注定|难免/]],
     link: /当|如果|会|便|就|将|导致|造成|带来|必然|势必|承受/,
-    reverse: /(?:改善|保护|有益于).{0,12}(?:身心|健康)|(?:保持|维持).{0,6}健康/,
+    reverse: /(?:改善|保护|有益于).{0,12}(?:身心|健康)|(?:保持|维持).{0,6}健康|(?:不会|不能|并不).{0,6}影响.{0,8}身心健康/,
     clause: /回避|逃避|会|能|经历|遭受|导致|有|造成|承受/,
   },
   'quiz121731-trans-24': {
@@ -252,10 +267,11 @@ const profiles = {
     clause: /可以|能|帮助|助于|有用|有其|应对|有价值|会|毫无/,
   },
   'quiz121731-trans-25': {
-    core: [['接纳情绪与接受处境不同', /不同|有别|区分|分清|区别|不等于|并不等于|两回事|不能.{0,6}(?:混为一谈|等同)|不代表/], ['处境引起负面情绪', /(?:导致|引起|造成|引发|带来|让|使).{0,12}(?:负面|坏|不良|不好|难受|痛苦|不快|情绪).{0,10}(?:情境|情况|处境|环境|事情)|(?:情境|情况|处境|环境|事情).{0,12}(?:导致|引起|造成|引发|带来).{0,10}(?:负面|坏|不良|不好|不快|难受|情绪)/]],
+    core: [['接纳情绪与接受处境不同', acceptanceComparison], ['处境引起负面情绪', /(?:导致|引起|造成|引发|带来|让|使).{0,12}(?:负面|坏|不良|不好|难受|痛苦|不快|情绪).{0,10}(?:情境|情况|处境|环境|事情)|(?:情境|情况|处境|环境|事情).{0,12}(?:导致|引起|造成|引发|带来).{0,10}(?:负面|坏|不良|不好|不快|难受|情绪)/]],
     partial: /(?:接纳|接受|承认|认可).{0,8}(?:情绪|情感|感受)/,
     details: [['接纳自己的情绪或感受', /(?:接纳|接受|承认|认可).{0,8}(?:情绪|情感|感受)/]],
-    link: /不同于|不等于|两回事|有别|分清|区分|并不代表|不代表|区别|不能.{0,8}(?:等同|混)/,
+    link: acceptanceComparison,
+    linkRequired: true,
     reverse: /(?:就|完全|也|必然)(?:等于|意味着.{0,12}认同)|没(?:有)?(?:什么)?区别|是同一回事/,
     clause: /是|等于|不同|接纳|接受|分清|注意|明白|有区别/,
   },
@@ -302,6 +318,7 @@ for (const id of [
 profiles['en-hw1216-21'].conflictLimit = text => /(?:乐趣|快乐|愉悦).{0,10}(?:自豪|骄傲)/.test(text) ? 2 : 0;
 profiles['final-translation-23'].conflictLimit = text => /精彩|丰富多彩|充满乐趣/.test(text) ? 0.5 : 1;
 profiles['quiz122139-trans-06'].conflictLimit = text => /(?:寥寥|很少|过少)/.test(text) ? 0 : 1;
+profiles['quiz121731-trans-23'].conflictLimit = 0.5;
 profiles['quiz122139-trans-11'].conflictLimit = text => /卖蛋糕给我/.test(text) ? 1.5 : 0;
 profiles['final-translation-21'].conflictLimit = text => /赞赏|称赞|表扬/.test(text) ? 0.5 : 1;
 profiles['final-translation-25'].conflictLimit = text => /脱下来/.test(text) ? 2 : 0;

@@ -55,4 +55,14 @@ const timeId = 'final-translation-26';
 assert(score(timeId, 'China fashion week began in 2013.').total < 10);
 assert(score(timeId, byId(timeId).answer.replace(/is held/i,'is hold')).issues.some(issue => issue.includes('is held')));
 
+const condition = score('final-translation-23', '假若大家穿衣都只有一个样子，生活会无聊透了。');
+assert(condition.total >= 9, JSON.stringify(condition));
+const comparison = score('quiz121731-trans-25', '接受情绪，不同造成不良的处境。');
+assert(comparison.total <= 5, JSON.stringify(comparison));
+assert(comparison.issues.some(issue => issue.includes('后半句')));
+const lifestyle = score('quiz122139-trans-02',
+  "People's enthusiasm for several careers points to a society becoming more varied and welcoming.");
+assert(lifestyle.total >= 9, JSON.stringify(lifestyle));
+assert.equal(score('en-hw1216-45', 'Sweet desserts are best for children.').total, 0);
+
 console.log('40 references, paraphrases, contradictions and grammar errors passed; screenshot, rewrite, blanks, unrelated and fragments passed.');

@@ -117,6 +117,12 @@ function structureIssue(q, text) {
     [/\bme (?:very |particularly )?fond\b/, '完整句可用“I am … fond of …”。'],
   ];
   const chinese = [
+    [/(?:不同(?:于)?|有别于)[ ，、]{0,2}(?:导致|引起|造成)(?:不快|不良|坏|不好|负面)/,
+      '比较的后半句缺少「接受」所指的动作，需说明两种接纳有什么不同。'],
+    [/(?:与|和|同)接受(?:导致|引起|造成)[ ，、]{0,2}(?:不快|不好的|不良的|坏的)(?: ?的)?$/,
+      '句尾的修饰语缺少所修饰的对象，可补出导致不快的处境。'],
+    [/(?:进食|吃饭|吃东西)[ ，、]{0,2}(?:生理需求|生物需要|生理需要)[ ，、再和]{0,4}艺术$/,
+      '后半句仅列出进食、生理需求和艺术，缺少表示转变的谓语。'],
     [/必须提高进入艺术|重要意义在.{0,4}无限|用作防止.{0,10}对于治疗的|豆腐也$|一个可替代$|成就一个人是它|个性.{0,18}有自己.{0,6}非常的|将?会很枯燥无聊世界|能别人对你吸引|你可能正那个人|你的健康关系|吸引你被他人|吸引能别人|我热情变少掉|花更加为了|我的蛋糕排队|人们得更好|我们的痛苦会$|身心健康的负面长期|帮应付各种局面我们|不同接受情况引起/,
       '这几个成分的排列或衔接使句意不完整，可按推荐译法调整语序。'],
   ];
@@ -125,17 +131,20 @@ function structureIssue(q, text) {
 }
 
 function englishClause(text, profile) {
-  const finite = /\b(?:is|are|am|was|were|do|does|did|has|have|had|can|could|may|might|will|would|should|must)\b/;
+  const auxiliary = /\b(?:is|are|am|was|were|do|does|did|has|have|had|can|could|may|might|will|would|should|must)\b/;
+  const finiteVerb = /\b(?:enjoys?|prefers?|likes?|loves?|supports?|rejects?|embraces?|encourages?|adopts?|opposes?|keeps?|helps?|makes?|gives?|regards?|offers?|provides?|takes?|hosts?|continues?|stresses|indicates|suggests|signals|believes|represents|attracts|regulates|sells?|models?|buys?|calls for|leads to|points? to|appl(?:y|ies) to|range[sd]? from|comes? with|puts? emphasis on|boasts?)\b/;
   const subject = text.match(/^(?:he|she|it|we|they|i|you) (?:(?:also|often|regularly|usually|sometimes|really|just|always|never|frequently|generally|now|only) )*/);
   if (subject) {
     const predicate = text.slice(subject[0].length);
-    return /^\w+\b/.test(predicate) &&
-      (predicate.match(finite)?.index === 0 || predicate.match(profile.clause)?.index === 0 ||
-        /^(?:like[sd]?|need\w*|plan\w*|want\w*|play\w*|walk\w*|order\w*|pick\w*|saw|went|got|found)\b/.test(predicate));
+    return [auxiliary, profile.clause, finiteVerb].some(pattern => predicate.match(pattern)?.index === 0) ||
+      /^(?:need\w*|plan\w*|want\w*|play\w*|walk\w*|order\w*|pick\w*|saw|went|got|found)\b/.test(predicate);
   }
-  const general = /^\s*(?:the|a|an|this|these|those|he|she|it|we|they|i|you|most|some|many|my|your|our|people|[a-z]+) (?:[a-z]+ ){0,6}(?:aims?|arrive[sd]?|close[sd]?|live[sd]?|happen[sd]?|play[sd]?|arriv\w*|open\w*|walk\w*|pick\w*|need\w*|order\w*|broke|took|grow[sn]?|plan[sn]?|work[sn]?|appreciat\w*|stand[sn]?|comes?|take[sn]?)\b/;
-  const finiteVerb = /\b(?:enjoys?|prefers?|likes?|loves?|supports?|rejects?|embraces?|encourages?|adopts?|opposes?|keeps?|helps?|makes?|gives?|regards?|offers?|provides?|takes?|hosts?|continues?|stresses|indicates|suggests|signals|believes|represents|attracts|regulates|calls for|leads to|range[sd]? from|comes? with|puts? emphasis on|boasts?)\b/;
-  return finite.test(text) || profile.clause.test(text) || general.test(text) || finiteVerb.test(text);
+  const ordinaryPredicate = /\b(?:aims?|arrive[sd]?|close[sd]?|live[sd]?|happen[sd]?|play[sd]?|open\w*|walk\w*|pick\w*|need\w*|order\w*|broke|took|grow[sn]?|plan[sn]?|work[sn]?|appreciat\w*|stand[sn]?|comes?)\b/;
+  return [auxiliary, profile.clause, finiteVerb, ordinaryPredicate]
+    .some(pattern => {
+      const hit = text.match(pattern);
+      return hit && hit.index > 0 && text.slice(0, hit.index).split(' ').filter(Boolean).length <= 30;
+    });
 }
 
 function assessGrammar(q, answer, text, profile, observation) {
@@ -201,11 +210,13 @@ function score(q, answer) {
   const prior = legacy.structured?.bad && text.match(spec?.bad);
   const previousReversal = q.id === 'quiz122139-trans-07' && /\bmore than one (?:career|job)\b/.test(text) ? null : prior;
   const conflict = reversed || previousReversal;
-  const corroborated = !conflict && legacy.structured?.meaning === 5 && hasCore.length > 0;
+  const corroborated = !conflict && legacy.structured?.meaning === 5 && hasCore.length > 0 &&
+    (!profile.linkRequired || linked);
   const partial = profile.partial?.test(text);
   const domain = profile.domain?.test(text);
-  const isRelevant = matchedCore > 0 || Boolean(conflict) || partial || domain ||
-    (hasDetail.length && legacy.matched?.length > 0 && linked);
+  const anchored = !profile.anchor || profile.anchor.test(text) || hasCore.length >= 3;
+  const isRelevant = anchored && (matchedCore > 0 || Boolean(conflict) || partial || domain ||
+    (hasDetail.length && legacy.matched?.length > 0 && linked));
   if (!isRelevant) return {total:0, grammar:grammar.value, meaning:0, issues:[unrelatedIssue]};
 
   let meaning = corroborated ? 5 : half(Math.max(partial ? 1.5 : domain ? 1 : 0, matchedCore) + matchedDetail + (linked ? 1 : 0));
