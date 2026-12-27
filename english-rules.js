@@ -138,8 +138,9 @@ function score(q, answer) {
  if(!exact && result.structured?.grammarBad) {
    const match=text.match(spec?.grammarBad || spec?.gb);
    if(match && !issues.length) {
-     const advice=spec.grammarHint || spec.gh;
-     issues.push(`“${match[0]}”句式可能有误。${advice || `可参考“${q.answer}”。`}`);
+     const hint=spec.grammarHint || spec.gh || '';
+     const advice=!hint || /^(?:请)?检查/.test(hint) ? `可参考“${q.answer}”。` : hint;
+     issues.push(`“${match[0]}”句式可能有误。${advice}`);
    }
  }
  if(issues.length) grammar=Math.min(grammar,4);
