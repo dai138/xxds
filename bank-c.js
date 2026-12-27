@@ -1103,4 +1103,1105 @@ window.BANK_C = [
       "getMax(num)"
     ]
   }
+,
+  {
+    "id": "c-6-1",
+    "ch": 6,
+    "topic": "指针解引用",
+    "type": "blank",
+    "stem": "指针课堂练习第 1 页 · 第 1 题",
+    "note": "AI 推导：p 指向 a，*p+b 为 10+1。",
+    "accepts": [
+      [
+        "11"
+      ]
+    ],
+    "blanks": [
+      "11"
+    ]
+  },
+  {
+    "id": "c-6-2",
+    "ch": 6,
+    "topic": "指针参数",
+    "type": "blank",
+    "stem": "指针课堂练习第 1 页 · 第 2 题",
+    "note": "AI 推导：func 将全局 b 改为 4 并返回，res 从 2 增加到 6。",
+    "accepts": [
+      [
+        "6"
+      ]
+    ],
+    "blanks": [
+      "6"
+    ]
+  },
+  {
+    "id": "c-6-3",
+    "ch": 6,
+    "topic": "指针自增",
+    "type": "blank",
+    "stem": "指针课堂练习第 1 页 · 第 3 题（原图 inta 按 int a 理解）",
+    "note": "AI 推导：++*x 先将所指的整数加一再输出。原图 inta 按 int a 理解。",
+    "accepts": [
+      [
+        "26"
+      ]
+    ],
+    "blanks": [
+      "26"
+    ]
+  },
+  {
+    "id": "c-6-4",
+    "ch": 6,
+    "topic": "指针参数",
+    "type": "blank",
+    "stem": "指针课堂练习第 2 页 · 第 4 题",
+    "note": "AI 推导：两个指针分别接收 4+3 和 4-3。",
+    "accepts": [
+      [
+        "7 1",
+        "7,1",
+        "7，1"
+      ]
+    ],
+    "blanks": [
+      "7 1"
+    ]
+  },
+  {
+    "id": "c-6-5",
+    "ch": 6,
+    "topic": "指针参数",
+    "type": "blank",
+    "stem": "指针课堂练习第 2 页 · 第 5 题",
+    "note": "AI 推导：三次调用依次得到 a=-5、b=-12、c=-7。",
+    "accepts": [
+      [
+        "-5,-12,-7",
+        "-5，-12，-7",
+        "-5 -12 -7"
+      ]
+    ],
+    "blanks": [
+      "-5,-12,-7"
+    ]
+  },
+  {
+    "id": "c-6-6",
+    "ch": 6,
+    "topic": "指针比较",
+    "type": "blank",
+    "stem": "指针课堂练习第 2 页 · 第 6 题（原图 inta 按 int a 理解）",
+    "note": "AI 推导：p1 指向 k，与 m 的地址不同，比较结果为 0。原图 inta 按 int a 理解。",
+    "accepts": [
+      [
+        "0"
+      ]
+    ],
+    "blanks": [
+      "0"
+    ]
+  },
+  {
+    "id": "c-6-7",
+    "ch": 6,
+    "topic": "指针与数组",
+    "type": "blank",
+    "stem": "指针课堂练习第 2 页 · 第 7 题",
+    "note": "AI 推导：98 是数组下标为 5 的元素，p 指向首元素。",
+    "accepts": [
+      [
+        "*(p+5)",
+        "p[5]",
+        "5[p]"
+      ]
+    ],
+    "blanks": [
+      "*(p+5)"
+    ]
+  },
+  {
+    "id": "c-6-8",
+    "ch": 6,
+    "topic": "指针与数组",
+    "type": "blank",
+    "stem": "指针课堂练习第 2 页 · 第 8 题（原图 inta 按 int a 理解）",
+    "note": "AI 推导：p 指向 a[1]，*(p+2) 是 a[3]，值为 4。原图 inta 按 int a 理解。",
+    "accepts": [
+      [
+        "4"
+      ]
+    ],
+    "blanks": [
+      "4"
+    ]
+  },
+  {
+    "id": "c-6-9",
+    "ch": 6,
+    "topic": "指针与数组",
+    "type": "blank",
+    "stem": "指针课堂练习第 3 页 · 第 9 题（原图 inta 按 int a 理解）",
+    "note": "AI 推导：p 指向 a[1]，依次加上 4、6、8，得到 19。原图 inta 按 int a 理解。",
+    "accepts": [
+      [
+        "19"
+      ]
+    ],
+    "blanks": [
+      "19"
+    ]
+  },
+  {
+    "id": "c-6-10",
+    "ch": 6,
+    "topic": "字符串",
+    "type": "blank",
+    "stem": "指针课堂练习第 3 页 · 第 10 题",
+    "note": "AI 推导：Hello 的下标 5 是字符串结束符，字符值为 0。",
+    "accepts": [
+      [
+        "\\0",
+        "'\\0'",
+        "0",
+        "空字符",
+        "字符串结束符"
+      ]
+    ],
+    "blanks": [
+      "\\0"
+    ]
+  },
+  {
+    "id": "c-6-13",
+    "ch": 6,
+    "topic": "指针解引用",
+    "type": "blank",
+    "stem": "指针课堂练习第 3 页 · 第 13 题",
+    "note": "AI 推导：b 指向 a，*b 的值为 511。",
+    "accepts": [
+      [
+        "511"
+      ]
+    ],
+    "blanks": [
+      "511"
+    ]
+  },
+  {
+    "id": "c-6-14",
+    "ch": 6,
+    "topic": "字符串",
+    "type": "blank",
+    "stem": "指针课堂练习第 3 页 · 第 14 题",
+    "note": "AI 推导：第一次复制后为 Afgh；第二次从下标 3 复制 d 和终止符，得到 Afgd。",
+    "accepts": [
+      [
+        "Afgd"
+      ]
+    ],
+    "blanks": [
+      "Afgd"
+    ]
+  },
+  {
+    "id": "c-6-15",
+    "ch": 6,
+    "topic": "指针改错",
+    "type": "blank",
+    "stem": "指针课堂练习第 4 页 · 第 15 题",
+    "note": "AI 推导：计数需要修改 n 指向的整数；调用时传入 num 的地址。",
+    "accepts": [
+      [
+        "(*n)+=1;",
+        "*n+=1;",
+        "(*n)++;",
+        "++(*n);",
+        "++*n;"
+      ],
+      [
+        "fun(s,&num);"
+      ]
+    ],
+    "blanks": [
+      "(*n)+=1;",
+      "fun(s,&num);"
+    ]
+  },
+  {
+    "id": "c-6-16",
+    "ch": 6,
+    "topic": "指针填空",
+    "type": "blank",
+    "stem": "指针课堂练习第 5 页 · 第 16 题（原题 intv 按 int v 理解，并需补充声明循环变量 i）",
+    "note": "AI 推导：实参使用 n、ap、bp、pp；对 p90 指向的计数加一。原图 intv 按 int v 理解，循环变量 i 未声明，需补充 int i 后程序才能编译。",
+    "accepts": [
+      [
+        "fun(n,ap,bp,pp)",
+        "fun(n,ap,bp,pp);"
+      ],
+      [
+        "(*p90)++",
+        "(*p90)++;",
+        "++(*p90)",
+        "++(*p90);",
+        "++*p90",
+        "++*p90;"
+      ]
+    ],
+    "blanks": [
+      "fun(n,ap,bp,pp)",
+      "(*p90)++"
+    ]
+  },
+  {
+    "id": "c-7-1",
+    "ch": 7,
+    "topic": "结构体指针",
+    "type": "blank",
+    "stem": "结构体课堂练习第 1 页 · 第 1 题",
+    "note": "AI 推导：next 指向同类型的 struct link 结点。",
+    "accepts": [
+      [
+        "struct link *next;",
+        "struct link*next;"
+      ]
+    ],
+    "blanks": [
+      "struct link *next;"
+    ]
+  },
+  {
+    "id": "c-7-2",
+    "ch": 7,
+    "topic": "结构体数组",
+    "type": "blank",
+    "stem": "结构体课堂练习第 1 页 · 第 2 题",
+    "note": "AI 推导：class[2] 是 Mary，name[0] 为 M。",
+    "accepts": [
+      [
+        "M"
+      ]
+    ],
+    "blanks": [
+      "M"
+    ]
+  },
+  {
+    "id": "c-7-3",
+    "ch": 7,
+    "topic": "结构体指针",
+    "type": "blank",
+    "stem": "结构体课堂练习第 2 页 · 第 3 题",
+    "note": "AI 推导：h[0].p 指向 h[1]，其 x 为 3；h[1].p 指向 h[0]，其 y 为 2。",
+    "accepts": [
+      [
+        "3 2",
+        "3,2",
+        "3，2"
+      ]
+    ],
+    "blanks": [
+      "3 2"
+    ]
+  },
+  {
+    "id": "c-7-5",
+    "ch": 7,
+    "topic": "结构体指针",
+    "type": "blank",
+    "stem": "结构体课堂练习第 2 页 · 第 5 题",
+    "note": "AI 推导：students+2 指向第 3 项，输出 Zhao。",
+    "accepts": [
+      [
+        "Zhao"
+      ]
+    ],
+    "blanks": [
+      "Zhao"
+    ]
+  },
+  {
+    "id": "c-7-6",
+    "ch": 7,
+    "topic": "结构体数组",
+    "type": "blank",
+    "stem": "结构体课堂练习第 2 页 · 第 6 题",
+    "note": "AI 推导：s[0].a=1，s[1].b=5，和为 6。",
+    "accepts": [
+      [
+        "6"
+      ]
+    ],
+    "blanks": [
+      "6"
+    ]
+  },
+  {
+    "id": "c-7-7",
+    "ch": 7,
+    "topic": "结构体数组",
+    "type": "blank",
+    "stem": "结构体课堂练习第 2 页 · 第 7 题",
+    "note": "AI 推导：cnum[0].y 为 3、x 为 1，cnum[1].x 为 2，整数运算结果为 6。",
+    "accepts": [
+      [
+        "6"
+      ]
+    ],
+    "blanks": [
+      "6"
+    ]
+  },
+  {
+    "id": "c-7-8",
+    "ch": 7,
+    "topic": "结构体数组填空",
+    "type": "blank",
+    "stem": "结构体课堂练习第 3 页 · 第 8 题",
+    "note": "AI 推导：调用时传入数组及长度；累加每项的 score。",
+    "accepts": [
+      [
+        "fun33(a,5)",
+        "fun33(a,5);"
+      ],
+      [
+        "a[i].score"
+      ]
+    ],
+    "blanks": [
+      "fun33(a,5)",
+      "a[i].score"
+    ]
+  },
+  {
+    "id": "c-7-9",
+    "ch": 7,
+    "topic": "结构体指针改错",
+    "type": "blank",
+    "stem": "结构体课堂练习第 3 页 · 第 9 题（原图 intnum、structstu 按 int num、struct stu 理解）",
+    "note": "AI 推导：箭头访问指针指向的成员；Wang 是下标 1 的记录。原图 intnum、structstu 按 int num、struct stu 理解。",
+    "accepts": [
+      [
+        "printf(\"%s\",p->name);"
+      ],
+      [
+        "fun33(&students[1]);"
+      ]
+    ],
+    "blanks": [
+      "printf(\"%s\",p->name);",
+      "fun33(&students[1]);"
+    ]
+  },
+  {
+    "id": "c-7-10",
+    "ch": 7,
+    "topic": "结构体填空",
+    "type": "blank",
+    "stem": "结构体课堂练习第 4 页 · 第 10 题",
+    "note": "AI 推导：scanf 需要两个 double 成员的地址。",
+    "accepts": [
+      [
+        "&p2.x,&p2.y"
+      ]
+    ],
+    "blanks": [
+      "&p2.x,&p2.y"
+    ]
+  },
+  {
+    "id": "c-7-11",
+    "ch": 7,
+    "topic": "结构体数组改错",
+    "type": "blank",
+    "stem": "结构体课堂练习第 4 页 · 第 11 题",
+    "note": "AI 推导：要找最高分，当前成绩大于已记录的最高分时更新 k。",
+    "accepts": [
+      [
+        "if(s[i].score>s[k].score)"
+      ]
+    ],
+    "blanks": [
+      "if(s[i].score>s[k].score)"
+    ]
+  }
+,
+  {
+    "id": "c-doc-1-1",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "输入两个整数 a、b，求它们的和并输出。\n#include <stdio.h>\nint main()\n{int a, b, sum;\nscanf( 【1】 , &a, &b);\nsum = 【2】;\nprintf(\"sum=%d\\n\", 【3】);\nreturn 0;\n}",
+    "note": "AI 推导：scanf 读取两个整数，相加后输出 sum。",
+    "accepts": [
+      [
+        "\"%d%d\"",
+        "\"%d %d\""
+      ],
+      [
+        "a+b",
+        "b+a"
+      ],
+      [
+        "sum"
+      ]
+    ],
+    "blanks": [
+      "\"%d%d\"",
+      "a+b",
+      "sum"
+    ]
+  },
+  {
+    "id": "c-doc-1-2",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "输入一个大写字母，将其转换为对应的小写字母后输出。\n#include <stdio.h>\nint main()\n{char c;\nscanf(\"%c\", &c);\nif(c >= 'A' && 【1】)\nc = 【2】;\nprintf(\"%c\\n\", c);\nreturn 0;\n}",
+    "note": "AI 推导：判断大写字母上界，再转换为小写字母。",
+    "accepts": [
+      [
+        "c<='Z'",
+        "'Z'>=c"
+      ],
+      [
+        "c+32",
+        "c-'A'+'a'"
+      ]
+    ],
+    "blanks": [
+      "c<='Z'",
+      "c+32"
+    ]
+  },
+  {
+    "id": "c-doc-1-3",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "输入正整数 n，求 1+2+…+n 的和并输出。\n#include <stdio.h>\nint main()\n{int i, n, s = 0;\nscanf(\"%d\", &n);\nfor(i = 1; 【1】; i++)\n【2】;\nprintf(\"%d\\n\", s);\nreturn 0;\n}",
+    "note": "AI 推导：循环到 n，并将每个 i 累加。",
+    "accepts": [
+      [
+        "i<=n",
+        "n>=i"
+      ],
+      [
+        "s+=i",
+        "s=s+i",
+        "s=i+s"
+      ]
+    ],
+    "blanks": [
+      "i<=n",
+      "s+=i"
+    ]
+  },
+  {
+    "id": "c-doc-1-4",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "输入正整数 n，计算 n 的阶乘并输出。\n#include <stdio.h>\nint main()\n{int i, n;\nlong t = 1;\nscanf(\"%d\", &n);\nfor(i = 1; i <= n; i++)\n【1】;\nprintf(\"%ld\\n\", t);\nreturn 0;\n}",
+    "note": "AI 推导：依次乘以 1 到 n。",
+    "accepts": [
+      [
+        "t*=i",
+        "t=t*i",
+        "t=i*t"
+      ]
+    ],
+    "blanks": [
+      "t*=i"
+    ]
+  },
+  {
+    "id": "c-doc-1-5",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "输入一个正整数，求它各位数字之和并输出（例如 123 输出 6）。#include <stdio.h>\nint main()\n{int n, s = 0;\nscanf(\"%d\", &n);\nwhile(n > 0)\n{\ns += 【1】;\nn = 【2】;\n}\nprintf(\"%d\\n\", s);\nreturn 0;\n}",
+    "note": "AI 推导：取个位并用整数除法去掉个位。",
+    "accepts": [
+      [
+        "n%10"
+      ],
+      [
+        "n/10"
+      ]
+    ],
+    "blanks": [
+      "n%10",
+      "n/10"
+    ]
+  },
+  {
+    "id": "c-doc-1-6",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "输出 100 以内个位数为 4 且能被 7 整除的所有整数。\n#include <stdio.h>\nint main()\n{int i, j;\nfor(i = 0; 【1】; i++)\n{j = i * 10 + 【2】;\nif(【3】) continue;\nprintf(\"%4d\", j);\n}\nreturn 0;}",
+    "note": "AI 推导：十位取 0 到 9，个位为 4；不被 7 整除时跳过。",
+    "accepts": [
+      [
+        "i<10",
+        "i<=9"
+      ],
+      [
+        "4"
+      ],
+      [
+        "j%7!=0",
+        "j%7"
+      ]
+    ],
+    "blanks": [
+      "i<10",
+      "4",
+      "j%7!=0"
+    ]
+  },
+  {
+    "id": "c-doc-1-7",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "将一维数组 a [5]={1,2,3,4,5} 逆序输出（即输出 5 4 3 2 1）。\n#include <stdio.h>\nint main()\n{int a[5] = {1,2,3,4,5}, i;\nfor(i = 【1】; i >= 0; i--)\nprintf(\"%d \", 【2】);\nreturn 0;\n}",
+    "note": "AI 推导：下标从 4 递减到 0。",
+    "accepts": [
+      [
+        "4"
+      ],
+      [
+        "a[i]"
+      ]
+    ],
+    "blanks": [
+      "4",
+      "a[i]"
+    ]
+  },
+  {
+    "id": "c-doc-1-8",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "求整型数组 a [5]={3,7,2,9,5} 中的最大值并输出。\n#include <stdio.h>\nint main()\n{\nint a[5] = {3,7,2,9,5}, i, max = 【1】;\nfor(i = 1; i < 5; i++)\nif( 【2】 ) max = a[i];\nprintf(\"%d\\n\", max);\nreturn 0;\n}",
+    "note": "AI 推导：以首元素为初始最大值，遇到更大值就更新。",
+    "accepts": [
+      [
+        "a[0]"
+      ],
+      [
+        "a[i]>max",
+        "max<a[i]"
+      ]
+    ],
+    "blanks": [
+      "a[0]",
+      "a[i]>max"
+    ]
+  },
+  {
+    "id": "c-doc-1-9",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "程序输入 10 个整数，求其中的最大值。\n#include <stdio.h>\nint main( )\n{int i, max, x[10];\nfor(i = 0; i < 10; i++)\nscanf(\"%d\", 【1】);\nmax = 【2】;\nfor(i = 1; i < 10; i++)\nif(【3】) max = x[i];\nprintf(\"max=%d\\n\", max);\nreturn 0;\n}",
+    "note": "AI 推导：输入每个元素，以第一个元素初始化并比较。",
+    "accepts": [
+      [
+        "&x[i]",
+        "x+i"
+      ],
+      [
+        "x[0]"
+      ],
+      [
+        "x[i]>max",
+        "max<x[i]"
+      ]
+    ],
+    "blanks": [
+      "&x[i]",
+      "x[0]",
+      "x[i]>max"
+    ]
+  },
+  {
+    "id": "c-doc-1-10",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "函数 sort 用冒泡法把数组 a 中的 n 个元素按从小到大排序。\nvoid sort(int a[], int n)\n{int i, j, t;\nfor(i = 0; i < n - 1; i++)\nfor(j = 0; j < 【1】; j++)\nif(【2】)\n{ t = a[j]; a[j] = a[j+1]; a[j+1] = t; }\n}",
+    "note": "AI 推导：每趟将最大值向后交换，末尾已有序。",
+    "accepts": [
+      [
+        "n-1-i",
+        "n-i-1"
+      ],
+      [
+        "a[j]>a[j+1]",
+        "a[j+1]<a[j]"
+      ]
+    ],
+    "blanks": [
+      "n-1-i",
+      "a[j]>a[j+1]"
+    ]
+  },
+  {
+    "id": "c-doc-1-11",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "不使用 strlen，计算字符串 \"hello\" 的长度并输出。\n#include <stdio.h>\nint main()\n{char s[] = \"hello\";\nint i = 0;\nwhile(s[i] 【1】 '\\0') i++;\nprintf(\"%d\\n\", i);\nreturn 0;\n}",
+    "note": "AI 推导：遇到字符串结束符停止。",
+    "accepts": [
+      [
+        "!="
+      ]
+    ],
+    "blanks": [
+      "!="
+    ]
+  },
+  {
+    "id": "c-doc-1-12",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "把字符串 \"good luck to you\" 中的所有空格删除，其余字符依次前移后输出。\n#include <stdio.h>\n#include <string.h>\nint main()\n{\nchar s[] = \"good luck to you\";\nint i, j = 0, n;\nn = 【1】;\nfor(i = 0; i < n; i++)\nif(【2】)\ns[j++] = s[i];\ns[j] = 【3】;\nprintf(\"%s\\n\", s);\nreturn 0;}",
+    "note": "AI 推导：遍历长度，保留非空格字符，末尾补结束符。",
+    "accepts": [
+      [
+        "strlen(s)"
+      ],
+      [
+        "s[i]!=' '",
+        "' '!=s[i]"
+      ],
+      [
+        "'\\0'",
+        "0"
+      ]
+    ],
+    "blanks": [
+      "strlen(s)",
+      "s[i]!=' '",
+      "'\\0'"
+    ]
+  },
+  {
+    "id": "c-doc-1-13",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "已有数组 a [3]={10,20,30}，用指针 p 输出第 2 个元素（即 20）。\n#include <stdio.h>\nint main()\n{\nint a[3] = {10,20,30}, *p = 【1】;\nprintf(\"%d\\n\", *(p+1));\nreturn 0;\n}",
+    "note": "AI 推导：p 指向数组首元素。",
+    "accepts": [
+      [
+        "a",
+        "&a[0]"
+      ]
+    ],
+    "blanks": [
+      "a"
+    ]
+  },
+  {
+    "id": "c-doc-1-14",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "定义学生结构体并给成员赋值，输出姓名与成绩。（原题未初始化姓名，按填空意图作答。）\n#include <stdio.h>\nstruct stu\n{int num;\nchar name[10];\nfloat score;\n};\nint main()\n{\nstruct stu s;\ns.num = 1001;\n【1】 = 85.5;\nprintf(\"%s %.1f\\n\", s.name, 【2】);\nreturn 0;\n}",
+    "note": "AI 推导：两空均引用 score。原题未初始化 s.name，输出姓名的行为无定义；这里仅按填空意图判分。",
+    "accepts": [
+      [
+        "s.score"
+      ],
+      [
+        "s.score"
+      ]
+    ],
+    "blanks": [
+      "s.score",
+      "s.score"
+    ]
+  },
+  {
+    "id": "c-doc-1-15",
+    "ch": 8,
+    "topic": "程序基础补全",
+    "type": "blank",
+    "stem": "已有字符数组 s []=\"China\"，用字符串整体输出方式输出它。\n#include <stdio.h>\nint main()\n{\nchar s[] = \"China\";\nprintf(\"%c %s\\n\", s[0], 【1】);\nreturn 0;\n}",
+    "note": "AI 推导：数组名在这里转换为首字符地址，用 %s 输出整个字符串。",
+    "accepts": [
+      [
+        "s",
+        "&s[0]"
+      ]
+    ],
+    "blanks": [
+      "s"
+    ]
+  },
+  {
+    "id": "c-doc-2-1",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{int a = 3, b = 4;\nprintf(\"%d\\n\", a > b ? a : b);\nreturn 0;\n}",
+    "note": "AI 推导：条件为假，选择 b。",
+    "accepts": [
+      [
+        "4"
+      ]
+    ],
+    "blanks": [
+      "4"
+    ]
+  },
+  {
+    "id": "c-doc-2-2",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{float x = 3.8;\nprintf(\"%d\\n\", (int)x);\nreturn 0;\n}",
+    "note": "AI 推导：浮点值转换为整数时向零截断。",
+    "accepts": [
+      [
+        "3"
+      ]
+    ],
+    "blanks": [
+      "3"
+    ]
+  },
+  {
+    "id": "c-doc-2-3",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{int i = 5, j;\nj = i++;\nprintf(\"%d %d\\n\", j, i);\nreturn 0;\n}",
+    "note": "AI 推导：后缀自增先赋原值 5，再使 i 变为 6。",
+    "accepts": [
+      [
+        "5 6"
+      ]
+    ],
+    "blanks": [
+      "5 6"
+    ]
+  },
+  {
+    "id": "c-doc-2-4",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{int x = 2;\nswitch(x)\n{\ncase 1: printf(\"A\"); break;\ncase 2: printf(\"B\");\ncase 3: printf(\"C\"); break;\ndefault: printf(\"D\");\n}\nreturn 0;\n}",
+    "note": "AI 推导：case 2 没有 break，继续执行 case 3。",
+    "accepts": [
+      [
+        "BC"
+      ]
+    ],
+    "blanks": [
+      "BC"
+    ]
+  },
+  {
+    "id": "c-doc-2-5",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{int i;\nfor(i = 1; i <= 10; i++)\n{\nif(i % 3 == 0) break;\nprintf(\"%d \", i);\n}\nreturn 0;\n}",
+    "note": "AI 推导：i 为 3 时 break，停止循环。",
+    "accepts": [
+      [
+        "1 2"
+      ]
+    ],
+    "blanks": [
+      "1 2"
+    ]
+  },
+  {
+    "id": "c-doc-2-6",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{int i;\nfor(i = 1; i <= 5; i++)\n{\nif(i % 2 == 0) continue;\nprintf(\"%d \", i);\n}\nreturn 0;}",
+    "note": "AI 推导：偶数时 continue，跳过输出。",
+    "accepts": [
+      [
+        "1 3 5"
+      ]
+    ],
+    "blanks": [
+      "1 3 5"
+    ]
+  },
+  {
+    "id": "c-doc-2-7",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{int i = 3;\ndo { printf(\"%d\", i--); } while(i > 0);\nreturn 0;\n}",
+    "note": "AI 推导：每次先输出再递减，直到 i 为 0。",
+    "accepts": [
+      [
+        "321"
+      ]
+    ],
+    "blanks": [
+      "321"
+    ]
+  },
+  {
+    "id": "c-doc-2-8",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{char s[] = \"abcde\";\nprintf(\"%c %s\\n\", s[1], s+2);\nreturn 0;\n}",
+    "note": "AI 推导：s[1] 是 b，s+2 指向 cde。",
+    "accepts": [
+      [
+        "b cde"
+      ]
+    ],
+    "blanks": [
+      "b cde"
+    ]
+  },
+  {
+    "id": "c-doc-2-9",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nint main()\n{int a[4] = {1,3,5,7}, *p = a;\np += 2;\nprintf(\"%d %d\\n\", *p, *(p-1));\nreturn 0;\n}",
+    "note": "AI 推导：p 移到下标 2；*p 为 5，*(p-1) 为 3。",
+    "accepts": [
+      [
+        "5 3"
+      ]
+    ],
+    "blanks": [
+      "5 3"
+    ]
+  },
+  {
+    "id": "c-doc-2-11",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nvoid g()\n{\nstatic int x = 0;\nx++;\nprintf(\"%d \", x);\n}\nint main()\n{\ng(); g(); g();\nreturn 0;\n}",
+    "note": "AI 推导：静态局部变量保留上次调用后的值。",
+    "accepts": [
+      [
+        "1 2 3"
+      ]
+    ],
+    "blanks": [
+      "1 2 3"
+    ]
+  },
+  {
+    "id": "c-doc-2-12",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nstruct P { int x, y; };\nint main()\n{\nstruct P a = {2,5}, *p = &a;\nprintf(\"%d\\n\", p->y - p->x);\nreturn 0;\n}",
+    "note": "AI 推导：p 指向 a，5-2 为 3。",
+    "accepts": [
+      [
+        "3"
+      ]
+    ],
+    "blanks": [
+      "3"
+    ]
+  },
+  {
+    "id": "c-doc-2-14",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\n#define M 3\n#define N M*2\nint main()\n{\nprintf(\"%d\\n\", N);\nreturn 0;\n}",
+    "note": "AI 推导：宏 N 展开为 3*2，结果为 6。",
+    "accepts": [
+      [
+        "6"
+      ]
+    ],
+    "blanks": [
+      "6"
+    ]
+  },
+  {
+    "id": "c-doc-2-15",
+    "ch": 8,
+    "topic": "程序阅读",
+    "type": "blank",
+    "stem": "阅读程序，写出运行结果。\n#include <stdio.h>\nvoid f(int x) { x = 10; }\nint main()\n{\nint a = 5;\nf(a);\nprintf(\"%d\\n\", a);\nreturn 0;\n}",
+    "note": "AI 推导：函数形参是实参的副本，修改 x 不改变 a。",
+    "accepts": [
+      [
+        "5"
+      ]
+    ],
+    "blanks": [
+      "5"
+    ]
+  },
+  {
+    "id": "c-doc-3-1",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nint main()\n{ int x;\nscanf (\"% d\", x); /* 错误 */\nprintf(\"%d\\n\", x);\nreturn 0;\n}",
+    "note": "AI 推导：scanf 需要 x 的地址；原题格式控制中的空格也应去掉。",
+    "accepts": [
+      [
+        "scanf(\"%d\",&x);"
+      ]
+    ],
+    "blanks": [
+      "scanf(\"%d\",&x);"
+    ]
+  },
+  {
+    "id": "c-doc-3-2",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nint main()\n{ int a = 5;\nif (a = 3) printf (\"yes\\n\"); /* 错误 */\nreturn 0;\n}",
+    "note": "AI 推导：比较相等应使用 ==。",
+    "accepts": [
+      [
+        "if(a==3)printf(\"yes\\n\");"
+      ]
+    ],
+    "blanks": [
+      "if(a==3)printf(\"yes\\n\");"
+    ]
+  },
+  {
+    "id": "c-doc-3-3",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nint main()\n{ char c = 'a';\nif (c == \"a\") printf (\"equal\\n\"); /* 错误 */\nreturn 0;\n}",
+    "note": "AI 推导：字符常量使用单引号。",
+    "accepts": [
+      [
+        "if(c=='a')printf(\"equal\\n\");"
+      ]
+    ],
+    "blanks": [
+      "if(c=='a')printf(\"equal\\n\");"
+    ]
+  },
+  {
+    "id": "c-doc-3-4",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nint main()\n{ char s[10];\ns = \"hello\"; /* 错误 */\nprintf(\"%s\\n\", s);\nreturn 0;\n}",
+    "note": "AI 推导：数组不能整体赋值，可使用 stdio.h 中的 snprintf 写入。若使用 strcpy，还须包含 string.h。",
+    "accepts": [
+      [
+        "snprintf(s,sizeof s,\"hello\");"
+      ]
+    ],
+    "blanks": [
+      "snprintf(s,sizeof s,\"hello\");"
+    ]
+  },
+  {
+    "id": "c-doc-3-6",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nint main()\n{ int a = 5, b = 2;\nfloat c;\nc = (a + b) / 2; /* 错误：想得到 3.5 */\nprintf(\"%.1f\\n\", c);\nreturn 0;\n}",
+    "note": "AI 推导：使用浮点运算以保留 3.5。",
+    "accepts": [
+      [
+        "c=(a+b)/2.0;",
+        "c=(float)(a+b)/2;",
+        "c=(double)(a+b)/2;"
+      ]
+    ],
+    "blanks": [
+      "c=(a+b)/2.0;"
+    ]
+  },
+  {
+    "id": "c-doc-3-7",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nint main()\n{ int x = 1;\nswitch(x)\n{case = 1: printf (\"A\"); break; /* 错误 */\ndefault: printf(\"B\");\n}\nreturn 0;\n}",
+    "note": "AI 推导：case 后直接写常量，不写等号。",
+    "accepts": [
+      [
+        "case 1:printf(\"A\");break;"
+      ]
+    ],
+    "blanks": [
+      "case 1:printf(\"A\");break;"
+    ]
+  },
+  {
+    "id": "c-doc-3-8",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nstruct S { int x; };\nint main()\n{ struct S s = {3}, *p = &s;\nprintf (\"% d\\n\", p.x); /* 错误 */\nreturn 0;\n}",
+    "note": "AI 推导：结构体指针用 -> 访问成员。",
+    "accepts": [
+      [
+        "printf(\"%d\\n\",p->x);",
+        "printf(\"% d\\n\",p->x);"
+      ]
+    ],
+    "blanks": [
+      "printf(\"%d\\n\",p->x);"
+    ]
+  },
+  {
+    "id": "c-doc-3-9",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nint main()\n{ char c;\nwhile (c = getchar () != '\\n') putchar (c); /* 错误 */\nreturn 0;\n}",
+    "note": "AI 推导：先给 c 赋值，再与换行符比较。健壮程序还应使用 int 并处理 EOF。",
+    "accepts": [
+      [
+        "while((c=getchar())!='\\n')putchar(c);"
+      ]
+    ],
+    "blanks": [
+      "while((c=getchar())!='\\n')putchar(c);"
+    ]
+  },
+  {
+    "id": "c-doc-3-10",
+    "ch": 8,
+    "topic": "程序分析修正",
+    "type": "blank",
+    "stem": "写出改正后的语句，不得改动其他部分。\n#include <stdio.h>\nint main()\n{ int i = 1;\ndo {i++;} while (i < 10) /* 错误 */\nprintf(\"%d\\n\", i);\nreturn 0;\n}\nturn 0;\n}",
+    "note": "AI 推导：do-while 语句末尾需要分号。",
+    "accepts": [
+      [
+        "do{i++;}while(i<10);"
+      ]
+    ],
+    "blanks": [
+      "do{i++;}while(i<10);"
+    ]
+  }
 ];

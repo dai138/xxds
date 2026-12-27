@@ -60,7 +60,7 @@ const COURSES = {
   c: {
     key: 'c', name: 'C语言', emoji: '💻',
     title: 'C语言 · 智能刷题系统', sub: '程序阅读 · 程序填空 · 程序设计',
-    chapters: ['前4章', '循环结构', '数组', '函数', '程序设计'],
+    chapters: ['前4章', '循环结构', '数组', '函数', '程序设计', '指针', '结构体', '期末复习题'],
     bank: () => window.BANK_C, essays: () => window.ESSAYS_C || [], examType: 'blank',
     tip: '填空题按顺序逐空填写，改错题按题意输入改正后的整行代码；区分大小写，使用英文标点，多空全对才算答对。⌨️ 程序设计大题：按题选练或逐题练习，先看原题写代码，草稿自动保存并可查看 AI 参考解答后自评。',
   },
@@ -199,7 +199,7 @@ const $ = sel => document.querySelector(sel);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 function questionStem(q) {
-  if (!/^c-[1-4]-[0-9]+$/.test(q.id)) return fmt(q.stem);
+  if (!/^c-[1-467]-[0-9]+$/.test(q.id)) return fmt(q.stem);
   const url = 'assets/c/' + q.id + '.webp';
   return `<small>${esc(q.stem)} · 点击放大</small><a href="${url}" target="_blank" rel="noopener"><img style="display:block;max-width:100%;margin:8px auto" src="${url}" alt="${esc(q.stem)}，点击查看原图"></a><small>答案与解析由 AI 提供，仅供参考</small>`;
 }
