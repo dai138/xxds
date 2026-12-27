@@ -250,7 +250,7 @@ function show(page) {
   $('#page-' + page).classList.remove('hidden');
   $$('nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   if (page === 'courses') renderCourses();
-  if (page === 'home') { if (state.ui.cur === 'en') renderEnglishHome(); else renderHome(); }
+  if (page === 'home') { if (state.ui.cur === 'en') renderEnglishHome(); else renderHome(); renderSpecialHome(); }
   if (page === 'wrong') { if (state.ui.cur === 'en') renderEnglishWrong(); else renderWrong(); }
   if (page === 'stats') { if (state.ui.cur === 'en') renderEnglishStats(); else renderStats(); }
 }
@@ -366,6 +366,7 @@ const quiz = {
 
   init(mode, ch, count) {
     this.mode = mode; this.ch = ch; this.count = count;
+    this.specialIds = null;
     this.session = []; this.used = new Set(); this.idx = 0;
     this.sessionR = 0; this.sessionW = 0;
     this.next();
@@ -373,6 +374,7 @@ const quiz = {
 
   pool() {
     let p = BANK().filter(q => !this.ch || q.ch === this.ch);
+    if (this.specialIds) p = p.filter(q => this.specialIds.includes(q.id));
     if (this.mode === 'wrong') p = p.filter(q => wrongCount(curState().q[q.id]));
     return p;
   },
@@ -381,7 +383,9 @@ const quiz = {
     if (this.count && this.used.size >= this.count) { this.finish(); return; }
     const pool = this.pool();
     let q = null;
-    if (this.mode === 'order') {
+    if (this.specialIds) {
+      q = this.specialIds.map(id => pool.find(x => x.id === id)).find(x => x && !this.used.has(x.id));
+    } else if (this.mode === 'order') {
       q = pool.find(x => !this.used.has(x.id));
     } else {
       const unused = pool.filter(x => !this.used.has(x.id));
@@ -486,6 +490,7 @@ const quiz = {
   },
 
   submit() {
+    if ($('#feedback')?.classList.contains('done')) return;
     if (this.q.type === 'blank' && this.blankVals.some(v => !v.trim())) {
       $('#feedback').innerHTML = '<div class="fb-warn">请填写所有空格后再提交</div>';
       return;
@@ -549,7 +554,7 @@ const quiz = {
         <div class="finish-line">正确 <b>${this.sessionR}</b> · 错误 <b>${this.sessionW}</b>${this.sessionR + this.sessionW ? ` · 正确率 <b>${Math.round(100 * this.sessionR / (this.sessionR + this.sessionW))}%</b>` : ''}</div>
         ${wrongInSession.length ? `<div class="finish-tip">💡 本组有 <b>${wrongInSession.length}</b> 题答错，已自动记入错题本，下次练习会优先出现并连带强化对应知识点。</div>` : ''}
         <div class="finish-btns">
-          <button class="btn btn-primary" onclick="startQuiz(quiz.mode==='chapter'?'chapter':quiz.mode)">再练一组</button>
+          <button class="btn btn-primary" onclick="${this.specialIds ? "show('home')" : "startQuiz(quiz.mode==='chapter'?'chapter':quiz.mode)"}">${this.specialIds ? '选择专项练习' : '再练一组'}</button>
           <button class="btn" onclick="show('wrong')">查看错题本</button>
           <button class="btn" onclick="show('home')">返回首页</button>
         </div>
@@ -562,15 +567,16 @@ const essay = {
   idx: 0, session: [], used: new Set(), showAns: false,
 
   init() {
-    this.idx = 0; this.used = new Set(); this.showAns = false;
+    this.idx = 0; this.used = new Set(); this.showAns = false; this.specialIds = null;
     this.pick();
   },
 
   pick() {
-    const unused = ESSAYS().filter(x => !this.used.has(x.id));
+    const unused = ESSAYS().filter(x => !this.used.has(x.id) && (!this.specialIds || this.specialIds.includes(x.id)));
+    if (this.specialIds) unused.sort((a, b) => this.specialIds.indexOf(a.id) - this.specialIds.indexOf(b.id));
     let item = null;
     if (unused.length) {
-      const ws = unused.map(x => questionWeight(x, curState().e[x.id]));
+      const ws = unused.map((x, i) => this.specialIds ? (i === 0 ? 1 : 0) : questionWeight(x, curState().e[x.id]));
       let total = ws.reduce((a, b) => a + b, 0), r = Math.random() * total;
       for (let i = 0; i < unused.length; i++) { r -= ws[i]; if (r <= 0) { item = unused[i]; break; } }
       if (!item) item = unused[unused.length - 1];
@@ -713,7 +719,7 @@ const exam = {
     let right = 0, wrong = 0, blank = 0;
     this.items.forEach((q, i) => {
       const picked = this.picks[i];
-      if (picked === null) { blank++; this.record(q, false); }
+      if (picked === null) { blank++; }
       else if (this.correct(q, picked)) { right++; this.record(q, true); }
       else { wrong++; this.record(q, false); }
     });
@@ -740,7 +746,7 @@ const exam = {
       <div class="exam-score ${cls}">${r.score}<span class="exam-score-unit">分</span></div>
       <div class="finish-line">共 <b>${r.total}</b> 题 · 答对 <b>${r.right}</b>${r.wrong ? ` · 答错 <b>${r.wrong}</b>` : ''}${r.blank ? ` · 未答 <b>${r.blank}</b>` : ''} · 用时 <b>${fmtTime(r.used)}</b>${r.auto ? '（时间到，自动交卷）' : ''}</div>
       ${r.wrong + r.blank
-        ? `<div class="finish-tip">💡 答错与未答共 <b>${r.wrong + r.blank}</b> 题，已自动记入错题本，之后练习会优先出现并连带强化对应知识点。</div>`
+        ? `<div class="finish-tip">💡 答错的 <b>${r.wrong}</b> 题已自动记入错题本；未答题不计作答，之后练习会优先出现并连带强化对应知识点。</div>`
         : `<div class="finish-tip">🎉 全部答对，继续保持！</div>`}
       <div class="finish-btns">
         <button class="btn btn-primary" onclick="exam.init()">再考一次</button>
