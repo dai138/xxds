@@ -1382,6 +1382,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   renderAccount();
   refreshViews();
-  if (new URLSearchParams(location.search).get('course') === 'c') selectCourse('c');
+  const requestedCourse = new URLSearchParams(location.search).get('course');
+  if (requestedCourse === 'c' || requestedCourse === 'en') selectCourse(requestedCourse);
   else show('courses');
 });
