@@ -93,11 +93,12 @@
       const sessLabel = sess ? (sess.mode === 'wrong' ? '错题复练' : sess.mode === 'one' ? '单题练习' : '逐题练习') : '';
       let actions = '';
       if (sess) {
-        actions += `<button type="button" class="btn btn-primary" id="cprog-continue" onclick="CPROG.openSession()">继续上次练习 · ${sessLabel}（第 ${idx + 1} / ${sess.ids.length} 题）</button>`;
-        actions += `<button type="button" class="btn" id="cprog-start-seq" onclick="CPROG.startSeq()">从第 1 题重新逐题练习</button>`;
+        actions += `<button type="button" class="btn btn-primary" id="cprog-continue" onclick="CPROG.openSession()">继续练习</button>`;
+        actions += `<button type="button" class="btn" id="cprog-start-seq" onclick="CPROG.startSeq()">从头练</button>`;
       } else {
-        actions += `<button type="button" class="btn btn-primary" id="cprog-start-seq" onclick="CPROG.startSeq()">逐题练习（共 ${items.length} 题）</button>`;
+        actions += `<button type="button" class="btn btn-primary" id="cprog-start-seq" onclick="CPROG.startSeq()">开始练习</button>`;
       }
+      if (sess) actions += `<span class="cprog-session">${sessLabel} · 第 ${idx + 1} / ${sess.ids.length} 题</span>`;
       if (wrong > 0) {
         actions += `<button type="button" class="btn${sess ? '' : ' btn-primary'}" id="cprog-start-wrong" onclick="CPROG.startWrong()">错题复练（${wrong} 题）</button>`;
       }
@@ -106,7 +107,7 @@
         return `<button type="button" class="cprog-item" data-id="${it.id}" onclick="CPROG.startOne('${it.id}')" title="第 ${it.no} 题：${esc(it.stem)}">
           <span class="cprog-no">${this.pad(it.no)}</span>
           <span class="cprog-item-name">${esc(it.short)}</span>
-          <span class="chip ${st.cls}">${st.label}</span>
+          <span class="cprog-item-status"><span class="chip ${st.cls}">${st.label}</span>${drafts[it.id] && typeof drafts[it.id].text === 'string' && drafts[it.id].text.trim() && st.label !== '有草稿' ? '<span class="chip chip-topic">有草稿</span>' : ''}</span>
         </button>`;
       }).join('');
       el.innerHTML = `<div class="cprog-panel" id="cprog-panel">
@@ -114,11 +115,14 @@
           <h3>⌨️ C 程序设计大题（${items.length} 题）</h3>
           <span class="cprog-badge">AI 参考解答 · 非教师答案</span>
         </div>
-        <div class="cprog-sub">原题来自老师《C 语言期末复习题2026》第四部分（逐字原题，老师未附答案）。参考代码均为 AI 编写并逐题编译测试，仅供自评对照，未经老师核验。</div>
+        <div class="cprog-sub">原题来自老师复习题；参考代码由 AI 编写并编译测试，仅供自评，未经老师核验。</div>
         <div class="cprog-stat">已自评 <b>${done}</b> / ${items.length} 题 · 已掌握 <b>${mastered}</b> 题 · 错题 <b>${wrong}</b> 题 · 有草稿 <b>${draftN}</b> 题</div>
         <div class="cprog-actions">${actions}</div>
-        <div class="cprog-list-label">按题选练（20 题原题列表，点击任一题进入单题练习）</div>
-        <div class="cprog-list">${list}</div>
+        <details class="cprog-picker" id="cprog-picker" onkeydown="if(event.key==='Escape'){this.open=false;this.querySelector('summary').focus();event.preventDefault()}">
+          <summary class="btn">选题 <span aria-hidden="true">▾</span></summary>
+          <div class="cprog-list-label">点击题目开始单题练习，按 Esc 可收起</div>
+          <div class="cprog-list">${list}</div>
+        </details>
       </div>`;
       el.classList.remove('hidden');
     },
