@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { mkdirSync } = require('node:fs');
+const { mkdirSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { randomBytes } = require('node:crypto');
 const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
@@ -9,7 +9,9 @@ const url = process.env.TEST_URL || 'http://127.0.0.1:8876/';
 const evidence = process.env.TRANSLATION_EVIDENCE;
 const live = process.env.TRANSLATION_LIVE_SYNC === '1';
 const id = 'final-translation-27';
-const original = "It aims to provide the platform for graduates major that come from China's universities in fashion design create and show.";
+const original = process.env.TRANSLATION_ORIGINAL_FILE
+  ? readFileSync(process.env.TRANSLATION_ORIGINAL_FILE, 'utf8').trim()
+  : 'This program aims to offer a stage for graduates major in fashion design showcase their own work.';
 const rewrite = 'The event gives fashion design graduates from universities across China a space in which to display their creations.';
 
 const attempt = (page, qid) => page.evaluate(q => {

@@ -38,7 +38,9 @@ for (const file of ['english-structured.test.cjs', 'english-structured-11-20.tes
 assert.equal(checked, 40);
 
 const screenshotId = 'final-translation-27';
-const screenshot = "It aims to provide the platform for graduates major that come from China's universities in fashion design create and show.";
+const screenshot = process.env.TRANSLATION_ORIGINAL_FILE
+  ? fs.readFileSync(process.env.TRANSLATION_ORIGINAL_FILE, 'utf8').trim()
+  : 'This program aims to offer a stage for graduates major in fashion design showcase their own work.';
 const regression = score(screenshotId, screenshot);
 assert(regression.total >= 4 && regression.total <= 5);
 assert(regression.issues.some(issue => issue.includes('graduates major')));
