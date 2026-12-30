@@ -132,7 +132,7 @@ function structureIssue(q, text) {
 
 function englishClause(text, profile) {
   const auxiliary = /\b(?:is|are|am|was|were|do|does|did|has|have|had|can|could|may|might|will|would|should|must)\b/;
-  const finiteVerb = /\b(?:enjoys?|prefers?|likes?|loves?|supports?|rejects?|embraces?|encourages?|adopts?|opposes?|keeps?|helps?|makes?|gives?|regards?|offers?|provides?|takes?|hosts?|continues?|stresses|indicates|suggests|signals|believes|represents|attracts|regulates|sells?|models?|buys?|calls for|leads to|points? to|appl(?:y|ies) to|range[sd]? from|comes? with|puts? emphasis on|boasts?)\b/;
+  const finiteVerb = /\b(?:enjoys?|prefers?|likes?|loves?|supports?|rejects?|embraces?|encourages?|adopts?|opposes?|keeps?|helps?|makes?|gives?|regards?|offers?|provides?|takes?|hosts?|continues?|stresses|indicates|suggests|signals|believes|represents|attracts|regulates|sells?|models?|buys?|includes?|uses?|shows?|features?|contains?|means?|refers?|describes?|involves?|requires?|allows?|enables?|consists?|belongs?|seems?|becomes?|remains?|exists?|occurs?|depends?|causes?|creates?|brings?|serves?|calls for|leads to|points? to|appl(?:y|ies) to|range[sd]? from|comes? with|puts? emphasis on|boasts?)\b/;
   const subject = text.match(/^(?:he|she|it|we|they|i|you) (?:(?:also|often|regularly|usually|sometimes|really|just|always|never|frequently|generally|now|only) )*/);
   if (subject) {
     const predicate = text.slice(subject[0].length);
@@ -199,8 +199,8 @@ function genericGrammarErrors(q, answer, text) {
     const tokens = text.split(' ').filter(Boolean);
     const functionWords = new Set(['the','a','an','to','of','in','on','for','and','or','but','is','are','am','was','were','be','been','has','have','had','do','does','did','can','could','may','might','will','would','should','must','with','by','at','from','as','it','its','they','them','their','we','our','you','your','i','my','he','she','his','her','this','that','these','those','who','which','when','while','because','if','than','then','so','such','into','about','over','after','before','both','also','more','most','very','not','no']);
     const ratio = tokens.filter(token => functionWords.has(token)).length / Math.max(1, tokens.length);
-    const finiteVerb = /\b(uses|offers|includes|shows|emphasizes|focuses|advocates|helps|makes|gives|takes|comes|boasts|features|enjoys|prefers|likes|loves)\b/.test(text) || /^i (really )?(love|like|prefer|enjoy)\b/.test(text);
-    salad = tokens.length >= 6 && ratio < 0.16 && !finiteVerb;
+    const finiteVerb = /\b(uses?|offers?|includes?|shows?|emphasizes?|focuses?|advocates?|helps?|makes?|gives?|takes?|comes?|boasts?|features?|enjoys?|prefers?|likes?|loves?|contains?|means?|refers?|describes?|involves?|requires?|allows?|enables?|is|are|was|were|has|have)\b/.test(text) || /^i (really )?(love|like|prefer|enjoy)\b/.test(text);
+    salad = tokens.length >= 6 && (ratio < 0.05 || (ratio < 0.16 && !finiteVerb));
     const last = tokens[tokens.length - 1] || '';
     if (['is','are','was','were','has','have','the','a','an','to','of','on','in','very','also'].includes(last)) {
       errors.push({ weight: 2, message: '句末悬空“' + last + '”，句子没有收尾。' });
@@ -208,6 +208,8 @@ function genericGrammarErrors(q, answer, text) {
     hit(/\b(they|we|you|people|students|clothes|outfits|garments|methods|careers|graduates|achievements|styles|young people|more people) (is|was|has|does)\b/, 2, '主谓不一致。');
     hit(/\b(they|we|you|people|students) (presents|appreciates|chooses|makes|helps|enjoys|prefers|likes|shows|includes)\b/, 1.5, '复数主语后动词不应加 -s。');
     hit(/\b(lifestyle|concept|philosophy|cuisine|popularity|society|week|event|it|he|she|this|that) (make|emphasize|focus|show|include|help|advocate|mean|begin|hold|choose|provide|offer|enjoy|prefer|like|aim)\b/, 2, '单数主语后谓语应加 -s 或改用正确时态。');
+    hit(/\b(method|wellness|addition|trend|style|career|job) (include|emphasize|advocate|combine|show|mean|feature|contain|use)\b/, 2, '单数主语后谓语应加 -s。');
+    hit(/\b(is|are) used many\b|\bused many$/, 1.5, '句末结构不完整。');
     hit(/\b(is|are|was|were|am) (mean|commit|pursue|choose|make|help|provide|show|include|emphasize|focus|advocate|begin|hold|pay|share|deal)\b/, 2, 'be 动词后动词词形不对。');
     hit(/\b(has|have) (make|achieve|choose|begin|hold|show)\b/, 1.5, '完成时后应用过去分词。');
     hit(/\b(willing|keen|ready|able) (pay|share|buy|help|choose|pursue)\b/, 1.5, '这里缺少 to 或介词连接后面的动作。');
@@ -383,5 +385,5 @@ function score(q, answer) {
   return {total, grammar:grammar.value, meaning, issues:issues.slice(0, 3)};
 }
 compatibility.score = score;
-compatibility.version = '4.1';
+compatibility.version = '4.2';
 })(typeof window === 'undefined' ? globalThis : window);
