@@ -184,6 +184,127 @@ function assessGrammar(q, answer, text, profile, observation) {
 
 const half = value => Math.round(value * 2) / 2;
 
+/* ---- v4.1 generic checks (2026-12-30 audit fix) ----
+   The v4.0 grammar score was a finite blacklist: unseen errors were invisible,
+   so meaning-correct but grammar-broken answers averaged 9.32/10. These
+   generic signals deduct from the grammar score; word salad caps it. */
+function genericGrammarErrors(q, answer, text) {
+  const errors = [];
+  const hit = (pattern, weight, message) => {
+    const match = text.match(pattern);
+    if (match) errors.push({ weight, message: '“' + match[0] + '”' + message });
+  };
+  let salad = false;
+  if (q.direction === '中译英') {
+    const tokens = text.split(' ').filter(Boolean);
+    const functionWords = new Set(['the','a','an','to','of','in','on','for','and','or','but','is','are','am','was','were','be','been','has','have','had','do','does','did','can','could','may','might','will','would','should','must','with','by','at','from','as','it','its','they','them','their','we','our','you','your','i','my','he','she','his','her','this','that','these','those','who','which','when','while','because','if','than','then','so','such','into','about','over','after','before','both','also','more','most','very','not','no']);
+    const ratio = tokens.filter(token => functionWords.has(token)).length / Math.max(1, tokens.length);
+    const finiteVerb = /\b(uses|offers|includes|shows|emphasizes|focuses|advocates|helps|makes|gives|takes|comes|boasts|features|enjoys|prefers|likes|loves)\b/.test(text) || /^i (really )?(love|like|prefer|enjoy)\b/.test(text);
+    salad = tokens.length >= 6 && ratio < 0.16 && !finiteVerb;
+    const last = tokens[tokens.length - 1] || '';
+    if (['is','are','was','were','has','have','the','a','an','to','of','on','in','very','also'].includes(last)) {
+      errors.push({ weight: 2, message: '句末悬空“' + last + '”，句子没有收尾。' });
+    }
+    hit(/\b(they|we|you|people|students|clothes|outfits|garments|methods|careers|graduates|achievements|styles|young people|more people) (is|was|has|does)\b/, 2, '主谓不一致。');
+    hit(/\b(they|we|you|people|students) (presents|appreciates|chooses|makes|helps|enjoys|prefers|likes|shows|includes)\b/, 1.5, '复数主语后动词不应加 -s。');
+    hit(/\b(lifestyle|concept|philosophy|cuisine|popularity|society|week|event|it|he|she|this|that) (make|emphasize|focus|show|include|help|advocate|mean|begin|hold|choose|provide|offer|enjoy|prefer|like|aim)\b/, 2, '单数主语后谓语应加 -s 或改用正确时态。');
+    hit(/\b(is|are|was|were|am) (mean|commit|pursue|choose|make|help|provide|show|include|emphasize|focus|advocate|begin|hold|pay|share|deal)\b/, 2, 'be 动词后动词词形不对。');
+    hit(/\b(has|have) (make|achieve|choose|begin|hold|show)\b/, 1.5, '完成时后应用过去分词。');
+    hit(/\b(willing|keen|ready|able) (pay|share|buy|help|choose|pursue)\b/, 1.5, '这里缺少 to 或介词连接后面的动作。');
+    hit(/\bchoose (do|pursue|make)\b/, 1.5, 'choose 后应用 to do。');
+    hit(/\b(many|more|several|multiple|various) (career|job|style|year|student)\b/, 1.5, '数量词后名词应用复数。');
+    hit(/\bevery (years|days|students)\b|\bpeoples\b|\bmore (better|fresh|health|good)\b/, 1.5, '词形或比较级用法不对。');
+    hit(/\bthey (career|story|stories|choice|choices|fashion|work)\b/, 1.5, '名词前应用 their，不是 they。');
+    hit(/\b\w+ their$/, 1.5, 'their 位置不对，句子没有收尾。');
+    hit(/\b(styles|influence|trend|fashion) (different|global|new)\b/, 1, '形容词应放在名词前面。');
+    hit(/\bpay more money buy\b|\bnow yesterday\b|\byesterday now\b/, 1, '搭配或时间状语自相矛盾。');
+    hit(/^do \w+ \w+ have\b/, 1.5, '句首结构不完整，缺少明确主语和谓语关系。');
+    hit(/\bon (runway|catwalk)\b/, 1, 'runway/catwalk 前通常要加 the。');
+    hit(/\bis long known\b/, 1.5, '应使用 has long been known as。');
+    hit(/\benjoy reputation\b/, 1.5, '单数主语后应用 enjoys。');
+    hit(/\bvery (like|love|enjoy)\b/, 1.5, 'very 不能这样修饰动词，可用 really 或 very much。');
+    hit(/\b(people|students|graduates|young people) who (chooses|makes|helps|enjoys)\b/, 1.5, 'who 指复数人群，动词不应加 -s。');
+    hit(/\bis variety\b|\bare variety\b/, 1.5, 'variety 前缺少冠词或结构不对。');
+  } else {
+    const raw = String(answer ?? '');
+    const han = (text.match(/\p{Script=Han}/gu) || []).length;
+    const hasPunctuation = /[，。；！？、,.!?;:]/.test(raw);
+    const hasParticle = /[的了是会在能把被也都就而和与对为让使之其或但]/.test(text);
+    salad = han >= 8 && !hasPunctuation && !hasParticle;
+    hit(/是[。！？]?$/, 2.5, '句末残句，缺少表语。');
+    hit(/(是的|特定的|那么的)[。！？]?$/, 2.5, '“的”字结构缺少所修饰的对象。');
+    hit(/在于的/, 2, '“在于的”成分衔接不对。');
+    hit(/被体现/, 1.5, '“被体现”搭配不对。');
+    hit(/能[。！？]?$/, 2, '句末残句，能愿动词后面缺少动作。');
+    hit(/(热情|作品|关系|选择|蛋糕|健康)(我的|你的|他的|她的|他们的)/, 2, '物主代词位置不对，应放在名词前面。');
+    hit(/(我的|你的)(已经|更|被)/, 1.5, '物主代词后面缺少名词。');
+    hit(/(我的|你的)[。！？]?$/, 2, '句末残句。');
+    hit(/被非常/, 3, '“被非常”结构用错了。');
+    hit(/被(升华|使用作为|我发现愿意)/, 2, '“被”字结构用错了。');
+    hit(/把[^，。]{1,14}被/, 1.5, '“把”和“被”不能这样叠用。');
+    hit(/(重要|单调|沉闷|无趣)十分/, 1.5, '“十分”应放在形容词前面。');
+    hit(/(嘲笑|笑话)常常/, 1.5, '“常常”位置不对。');
+    hit(/荒唐多么/, 1.5, '语序不对，可说“多么荒唐”。');
+    hit(/选择你的(展现|表达)/, 1.5, '成分衔接不对。');
+    hit(/也能人们|能人们吸引|成为可能(工作|导致)|人们使成为|它人们使/, 2, '语序颠倒，主语和谓语对不上。');
+    hit(/(很多|大量)的数量/, 1.5, '搭配不对，可说“数量很多”。');
+    hit(/非常缓慢[^，。的]{2,4}[。！？]?$/, 1.5, '形容词和后面的名词之间缺少连接。');
+    hit(/(风格|方式)一种(类型)?[。！？]?$|只有[^，。]{0,8}一种类型/, 1.5, '量词结构不完整。');
+    hit(/更好过当|和时间我们|情绪你的时候/, 2, '语序颠倒。');
+    hit(/(服务目的|导航各种)/, 1.5, '搭配生硬，可按推荐译法调整。');
+    hit(/一样是(重视|体现)|疾病从和|极佳替代一种|(快乐|骄傲|愉悦)源头/, 1.5, '成分衔接或搭配不对。');
+  }
+  const penalty = errors.reduce((sum, error) => sum + error.weight, 0);
+  return { penalty, salad, issues: errors.map(error => error.message) };
+}
+
+/* Hard meaning checks: numbers, restrictive "only", antonym evaluatives and
+   negated-adjective flips cap the meaning score regardless of keywords. */
+function meaningCap(q, text) {
+  const prompt = normalize(q.prompt);
+  const reference = normalize(q.answer);
+  let cap = 5;
+  const issue = [];
+  const promptNumbers = prompt.match(/\d+/g) || [];
+  const answerNumbers = text.match(/\d+/g) || [];
+  if (promptNumbers.length && !promptNumbers.every(number => answerNumbers.includes(number))) {
+    cap = Math.min(cap, 1.5);
+    issue.push('原文中的数字/年份与译文不一致或缺失。');
+  }
+  const restrictive = /\bonly\b|只(用|有|能|会)/.test(text);
+  const restrictiveExpected = /\bonly\b|只/.test(prompt) || /\bonly\b|只/.test(reference);
+  if (restrictive && !restrictiveExpected) {
+    cap = Math.min(cap, 2.5);
+    issue.push('译文加了原文没有的限制（only/只），意思被缩小了。');
+  }
+  const antonyms = ['很差','糟糕','不值得','毫无用处','完全没用','更差','更糟','改善','好转','赞扬','远离','更加丰富多彩','没有关系','old people','elderly','worse','useless','worthless','reluctant'];
+  for (const word of antonyms) {
+    if (text.includes(word) && !prompt.includes(word) && !reference.includes(word)) {
+      cap = Math.min(cap, 2);
+      issue.push('“' + word + '”与原文的意思方向不一致。');
+      break;
+    }
+  }
+  const flips = [['不正常','正常'],['不恰当','恰当'],['不重要','重要'],['不愿意','愿意']];
+  for (const [negated, positive] of flips) {
+    if (text.includes(negated) && reference.includes(positive) && !reference.includes(negated)) {
+      cap = Math.min(cap, 1.5);
+      issue.push('“' + negated + '”把原文的意思说反了。');
+      break;
+    }
+  }
+  const negatedAction = reference.match(/(?:而不是|不要|避免|并非|而非)[^。]{0,12}?(压抑|对抗|回避|拒绝)/);
+  if (negatedAction) {
+    const verb = negatedAction[1];
+    const at = text.indexOf(verb);
+    if (at >= 0 && !/(而不是|不要|避免|并非|而非|不|别)[^，。]{0,6}$/.test(text.slice(Math.max(0, at - 10), at))) {
+      cap = Math.min(cap, 1.5);
+      issue.push('原文说不要“' + verb + '”，译文却肯定了这个动作。');
+    }
+  }
+  return { cap, issue };
+}
+
 function score(q, answer) {
   const profile = profiles[q.id];
   if (!profile) return null;
@@ -199,7 +320,15 @@ function score(q, answer) {
     return {total:0, grammar:0, meaning:0, issues:[unrelatedIssue]};
   }
   const legacy = compatibility.evaluate(q, text);
-  const grammar = assessGrammar(q, answer, text, profile, legacy.structured);
+  const baseGrammar = assessGrammar(q, answer, text, profile, legacy.structured);
+  const generic = genericGrammarErrors(q, answer, text);
+  const grammarValue = generic.salad
+    ? Math.min(1, baseGrammar.value)
+    : Math.max(0, Math.min(5, half(baseGrammar.value - generic.penalty)));
+  const grammar = { ...baseGrammar, value: grammarValue,
+    issues: [...(generic.salad ? [fragmentIssue] : []), ...generic.issues, ...baseGrammar.issues],
+    fragment: baseGrammar.fragment || generic.salad,
+    severe: baseGrammar.severe || generic.salad || generic.penalty >= 2.5 };
   const hasCore = profile.core.filter(([, pattern]) => pattern.test(text));
   const hasDetail = profile.details.filter(([, pattern]) => pattern.test(text));
   const matchedCore = (hasCore.length / profile.core.length) * 3;
@@ -236,9 +365,23 @@ function score(q, answer) {
     issues.push(...coverage);
     if (meaning > 3 && !linked && !coverage.length && !issues.length) issues.push('原文中的关系表达不够明确，可对照推荐译法。');
   }
-  const total = Math.min(grammar.severe ? 5 : 10, half(grammar.value + meaning));
-  return {total, grammar:grammar.value, meaning, issues:issues.slice(0, 2)};
+  const hard = meaningCap(q, text);
+  if (meaning > hard.cap) {
+    meaning = hard.cap;
+    issues.push(...hard.issue);
+  }
+  // Fluent paraphrases can miss keyword profiles; floor meaning only when
+  // grammar is clean and no conflict/hard-cap signal fired.
+  if (!conflict && hard.cap >= 5 && grammar.value >= 4.5 && meaning >= 1.5 && meaning < 3) meaning = 3;
+  let total = Math.min(grammar.severe ? 5 : 10, half(grammar.value + meaning));
+  // Dual threshold: a collapsed dimension can no longer be bailed out by the
+  // other one, and a detected meaning conflict always fails.
+  if (conflict || meaning < 3 || grammar.value < 2.5) total = Math.min(total, 5.5);
+  if (total >= 6 && total <= 8) {
+    issues.push('分数在 6–8 分灰区，请对照参考答案逐词自查主谓、时态和关键意思，不要只看判对。');
+  }
+  return {total, grammar:grammar.value, meaning, issues:issues.slice(0, 3)};
 }
 compatibility.score = score;
-compatibility.version = '4.0';
+compatibility.version = '4.1';
 })(typeof window === 'undefined' ? globalThis : window);
